@@ -1,43 +1,576 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 840 308" width="840" height="308">
- <title>Contribution orbit · An illustrated 52-week calendar</title>
+<svg xmlns="http://www.w3.org/2000/svg" id="static" viewBox="0 0 840 138" width="840">
+ <title>Contribution orbit — 52 sample weeks around a black hole. Dark Matter still frame.</title>
+ <view id="still" viewBox="0 150 840 308"/>
+ <view id="narrow" viewBox="0 -25 840 188"/>
+ <view id="narrow-still" viewBox="0 -25 840 188"/>
  <defs>
-  <radialGradient id="halo"><stop stop-color="#fcdfff"/><stop offset=".23" stop-color="#d692ff"/><stop offset=".36" stop-color="#6427a3"/><stop offset="1" stop-color="#160828" stop-opacity="0"/></radialGradient>
-  <linearGradient id="edge" x2="0" y2="1"><stop stop-color="#f9ddff"/><stop offset=".12" stop-color="#8c40e2"/><stop offset=".6" stop-color="#260d4e"/><stop offset="1" stop-color="#080610"/></linearGradient>
-  <pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><rect width="12" height="12" rx="2" fill="#35233f"/></pattern>
-  <g id="a">
-   <rect width="150" height="105" fill="url(#dots)"/>
-   <path stroke="#794c99" stroke-width="12" stroke-dasharray="12 33 12 18 12 48" d="M15 6h135M0 36h140M30 81h120M15 96h120"/>
-   <path stroke="#db9ffa" stroke-width="12" stroke-dasharray="12 48 12 3 12 48" d="M0 21h132M15 51h132M30 66h120"/>
-   <path stroke="#ab79d3" stroke-width="12" stroke-dasharray="12 18 12 48 12 18" d="M0 96h90M45 36h102M0 81h30M60 6h84"/>
-  </g>
-  <g id="b">
-   <rect width="90" height="105" fill="url(#dots)"/>
-   <path stroke="#a76dd1" stroke-width="12" d="M0 6h12M30 21h12M45 36h12M60 51h12M15 66h12M45 96h12M75 6h12M30 81h12"/>
-   <path stroke="#f1c0f8" stroke-width="12" d="M60 21h12M0 36h12M15 51h12M75 81h12M30 66h12"/>
-  </g>
+  <clipPath id="sky"><rect width="840" height="308" rx="7"/></clipPath>
+  <linearGradient id="plasma" gradientUnits="userSpaceOnUse" x1="-270" x2="260">
+   <stop stop-color="#413154" stop-opacity="0"/><stop offset=".22" stop-color="#c296fa"/>
+   <stop offset=".35" stop-color="#f4edff"/><stop offset=".54" stop-color="#dcbeff"/>
+   <stop offset=".8" stop-color="#c296fa" stop-opacity=".44"/><stop offset="1" stop-color="#413154" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="halo">
+   <stop offset=".39" stop-color="#c296fa" stop-opacity=".62"/>
+   <stop offset=".6" stop-color="#6427a3" stop-opacity=".38"/>
+   <stop offset="1" stop-color="#160828" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="bloom" x="-35%" y="-100%" width="170%" height="300%" color-interpolation-filters="sRGB">
+   <feGaussianBlur stdDeviation="10"/>
+  </filter>
+  <path id="back" d="M-269 5C-117 0-113-99-2-99S106-4 266 3"/>
+  <path id="front" d="M-269 1Q-113 38 266 1"/>
+  <path id="under" d="M-105 0A105 94 0 0 0 105 0"/>
+  <radialGradient id="shadow">
+   <stop offset=".2" stop-color="#dcbeff" stop-opacity=".65"/>
+   <stop offset=".4" stop-color="#030308" stop-opacity=".875"/>
+   <stop offset="1" stop-color="#030308" stop-opacity="0"/>
+  </radialGradient>
+  <rect id="tile" x="-5.284" y="-5.284" width="10.568" height="10.568"/>
+  <clipPath id="bounds"><rect x="-371.28" y="-56.25" width="742.56" height="112.5"/></clipPath>
  </defs>
  <style>
-  text{font-family:Arial,sans-serif;fill:#f6edff}
-  .mono{font:16px monospace;fill:#dcbaff}
-  .swirl{transform-origin:0 0;animation:orbit 8s ease-in infinite}
-  .late{animation-delay:-4s}.early{animation-delay:-2s}.last{animation-delay:-6s}
-  @keyframes orbit{0%{opacity:0;transform:rotate(0deg) scale(1)}10%,50%{opacity:1}78%{opacity:.8;transform:rotate(23deg) scale(.66)}100%{opacity:0;transform:rotate(150deg) scale(.03)}}
-  @media(prefers-reduced-motion:reduce){.swirl{animation:none}}
+  text{font-family:Arial,sans-serif;fill:#f4edff}
+  .mono{font:32px Consolas,monospace;fill:#dcbeff}
+  #cover,#still:target ~ #calendar{display:none}
+  #still:target ~ #cover{display:inline}
+  /* Extra row spacing, square cells and a larger lens on small screens. */
+  :is(#narrow,#narrow-still):target ~ #calendar > rect{y:-25px;height:188px}
+  :is(#narrow,#narrow-still):target ~ defs #bounds rect{y:-82.5px;height:165px}
+  :is(#narrow,#narrow-still):target ~ defs #tile{y:-3.603px;height:7.206px}
+  :is(#narrow,#narrow-still):target ~ #calendar #field{transform:scaleY(1.46667)}
+  :is(#narrow,#narrow-still):target ~ #calendar #lens{transform:scale(1.46667)}
+  .r0{--y:-42.1875px}.r1{--y:-28.125px}.r2{--y:-14.0625px}.r3{--y:0px}
+  .r4{--y:14.0625px}.r5{--y:28.125px}.r6{--y:42.1875px}
+  @keyframes drift{
+   from{transform:rotate(0rad) scale(1) translate(var(--x),var(--y)) rotate(0rad)}
+   to{transform:rotate(calc(var(--pull)*2.8rad)) scale(calc(1 - var(--pull))) translate(var(--x),var(--y)) rotate(calc(var(--pull)*3rad))}
+  }
+  @keyframes twinkle{0%,100%{opacity:0}7.692%,92.308%{opacity:1}}
+  @media (prefers-reduced-motion:no-preference){
+   #field use{animation:twinkle 10.75269s linear var(--phase) infinite}
+   #field .near use{
+    animation:twinkle 10.75269s linear var(--phase) infinite,
+              drift 10.75269s cubic-bezier(.333333,0,.666667,0) var(--phase) infinite;
+   }
+  }
+  #static:target #field use,#narrow-still:target ~ #calendar #field use{animation:none}
+  @media (prefers-reduced-motion:reduce){#field use{animation:none}}
  </style>
- <rect width="840" height="308" rx="7" fill="#080610"/>
- <text x="39" y="44" font-size="23" font-weight="bold"><tspan class="mono">03 </tspan>Contribution orbit</text>
- <text x="800" y="44" text-anchor="end" class="mono">52 weeks · illustration</text>
- <g transform="translate(420 128)">
-  <use xlink:href="#a" transform="translate(-390 -52)"/><use xlink:href="#b" transform="translate(-240 -52)"/>
-  <use xlink:href="#a" transform="translate(390 53) rotate(180)"/><use xlink:href="#b" transform="translate(240 53) rotate(180)"/>
-  <g class="swirl"><use xlink:href="#a" transform="translate(-150 -52)"/></g>
-  <g class="swirl late"><use xlink:href="#a" transform="translate(150 53) rotate(180)"/></g>
-  <g class="swirl early"><path stroke="#e0acfe" stroke-width="9" stroke-dasharray="9 34" d="M-140 21h110M40 -10h90M-95 -36h68"/></g>
-  <g class="swirl last"><path stroke="#ae7dc9" stroke-width="8" stroke-dasharray="8 26" d="M-125 -12h90M59 28h65M40 -45h80"/></g>
-  <circle r="94" fill="url(#halo)"/><circle r="22" fill="#020105" stroke="#ffe5ff" stroke-width="2"/>
-  <path d="M-52 0A52 9 0 1 0 52 0M-52 0Q-52 -7 -22 -8M52 0Q52 -7 22 -8" stroke="#eabfff" stroke-width="2" fill="none" transform="rotate(-19)"/>
+ <g id="cover" transform="translate(0 150)" clip-path="url(#sky)">
+  <rect width="840" height="308" fill="#080610"/>
+  <path d="M82 38h1m47 17h1M275 58h1M383 132h1M53 239h1M309 261h1M285 25h1M358 28h1M451 63h1M427 249h1M814 276h1M721 244h1M631 32h1M758 40h1M519 266h1M387 218h1M326 92h1M797 83h1M737 203h1" stroke="#dcbeff" stroke-width="2" stroke-linecap="round" opacity=".48"/>
+  <g transform="translate(604 157) rotate(-7.6)" fill="none" stroke="url(#plasma)">
+   <circle r="196" fill="url(#halo)" stroke="none"/>
+   <g filter="url(#bloom)" stroke="#8835d3">
+    <use href="#back" stroke-width="49" opacity=".67"/>
+    <use href="#under" stroke-width="20" opacity=".62"/>
+    <use href="#front" stroke-width="36" opacity=".48"/>
+   </g>
+   <use href="#back" stroke-width="32" opacity=".18"/>
+   <use href="#back" transform="scale(1.08 1.14)" stroke-width="5" opacity=".3"/>
+   <use href="#back" transform="scale(1.11 1.21)" stroke-width="1.5" opacity=".18"/>
+   <use href="#back" transform="scale(1.02 1.07)" stroke-width="2" opacity=".62"/>
+   <use href="#back" stroke-width="10" opacity=".56"/>
+   <use href="#back" stroke-width="3"/>
+   <use href="#back" transform="scale(.97 .94)" stroke-width="1.6"/>
+   <use href="#under" stroke-width="10" opacity=".22"/>
+   <use href="#under" transform="scale(.94)" stroke-width="1.6" opacity=".47"/>
+   <use href="#under" transform="scale(1.08)" stroke-width="1" opacity=".34"/>
+   <circle r="76" fill="#030308" stroke="#c296fa" stroke-width="2"/>
+   <use href="#front" stroke-width="21" opacity=".32"/>
+   <use href="#front" stroke-width="9" opacity=".72"/>
+   <use href="#front" stroke-width="2.4"/>
+   <use href="#front" transform="translate(8 -6)" stroke-width="1.5"/>
+   <use href="#front" transform="scale(1.05 1.55)" stroke-width="1.6" opacity=".42"/>
+  </g>
+  <text x="46" y="101" class="mono" letter-spacing="3">DARK MATTER</text>
+  <text x="42" y="179" font-size="68" letter-spacing="4">IKHSYNC</text>
+  <text x="46" y="226" font-size="27" font-style="italic" style="fill:#d6cee5">Beyond the event horizon.</text>
  </g>
- <text text-anchor="middle" x="420" y="239" class="mono" letter-spacing="4">✧ END OF TRANSMISSION ✧</text>
- <ellipse cx="420" cy="326" rx="500" ry="83" fill="url(#halo)" opacity=".48"/>
- <ellipse cx="420" cy="340" rx="580" ry="63" fill="url(#edge)"/>
+ <g id="calendar">
+  <rect width="840" height="138" rx="7" fill="#080610"/>
+  <g transform="translate(420 69)" clip-path="url(#bounds)">
+   <!-- Same sample as the preview: seed 1207, multiplier 16807, modulus 2147483647.
+        Rows are days. Each column has a pull strength; each tile has its own phase.
+        The transform attributes freeze the field at t = 2 s for reduced motion. -->
+   <g id="field" fill="#dcbeff">
+    <g>
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-8.2377s" transform="translate(-364.14 -42.19)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-10.6167s" transform="translate(-364.14 -28.12)"/>
+     <use href="#tile" class="r2" fill-opacity="0.706" style="--phase:-7.8750s" transform="translate(-364.14 -14.06)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-7.5550s" transform="translate(-364.14 0.00)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-4.8454s" transform="translate(-364.14 14.06)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-6.9254s" transform="translate(-364.14 28.12)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-2.0217s" transform="translate(-364.14 42.19)"/>
+    </g>
+    <g>
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-6.3517s" transform="translate(-349.86 -42.19)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-9.6331s" transform="translate(-349.86 -28.12)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-0.1594s" transform="translate(-349.86 -14.06)"/>
+     <use href="#tile" class="r3" fill-opacity="0.813" style="--phase:-5.4647s" transform="translate(-349.86 0.00)"/>
+     <use href="#tile" class="r4" fill-opacity="0.407" style="--phase:-5.4375s" transform="translate(-349.86 14.06)"/>
+     <use href="#tile" class="r5" fill-opacity="0.556" style="--phase:-9.5163s" transform="translate(-349.86 28.12)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-0.5049s" transform="translate(-349.86 42.19)"/>
+    </g>
+    <g>
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-3.0509s" transform="translate(-335.58 -42.19)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-7.1560s" transform="translate(-335.58 -28.12)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-8.6608s" transform="translate(-335.58 -14.06)"/>
+     <use href="#tile" class="r3" fill-opacity="0.469" style="--phase:-1.6889s" transform="translate(-335.58 0.00)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-7.6324s" transform="translate(-335.58 14.06)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-4.9087s" transform="translate(-335.58 28.12)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-8.6204s" transform="translate(-335.58 42.19)"/>
+    </g>
+    <g>
+     <use href="#tile" class="r0" fill-opacity="0.615" style="--phase:-4.1905s" transform="translate(-321.30 -42.19)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-2.0347s" transform="translate(-321.30 -28.12)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-8.3903s" transform="translate(-321.30 -14.06)"/>
+     <use href="#tile" class="r3" fill-opacity="0.621" style="--phase:-3.1442s" transform="translate(-321.30 0.00)"/>
+     <use href="#tile" class="r4" fill-opacity="0.631" style="--phase:-6.7323s" transform="translate(-321.30 14.06)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-1.8357s" transform="translate(-321.30 28.12)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-6.3400s" transform="translate(-321.30 42.19)"/>
+    </g>
+    <g>
+     <use href="#tile" class="r0" fill-opacity="0.819" style="--phase:-1.8745s" transform="translate(-307.02 -42.19)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-1.2918s" transform="translate(-307.02 -28.12)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-8.4765s" transform="translate(-307.02 -14.06)"/>
+     <use href="#tile" class="r3" fill-opacity="0.429" style="--phase:-1.0838s" transform="translate(-307.02 0.00)"/>
+     <use href="#tile" class="r4" fill-opacity="0.823" style="--phase:-4.5809s" transform="translate(-307.02 14.06)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-1.4157s" transform="translate(-307.02 28.12)"/>
+     <use href="#tile" class="r6" fill-opacity="0.580" style="--phase:-1.3158s" transform="translate(-307.02 42.19)"/>
+    </g>
+    <g>
+     <use href="#tile" class="r0" fill-opacity="0.776" style="--phase:-10.0598s" transform="translate(-292.74 -42.19)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-3.6754s" transform="translate(-292.74 -28.12)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-0.4788s" transform="translate(-292.74 -14.06)"/>
+     <use href="#tile" class="r3" fill-opacity="0.933" style="--phase:-4.5253s" transform="translate(-292.74 0.00)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-2.7348s" transform="translate(-292.74 14.06)"/>
+     <use href="#tile" class="r5" fill-opacity="0.710" style="--phase:-9.1920s" transform="translate(-292.74 28.12)"/>
+     <use href="#tile" class="r6" fill-opacity="0.515" style="--phase:-0.6446s" transform="translate(-292.74 42.19)"/>
+    </g>
+    <g>
+     <use href="#tile" class="r0" fill-opacity="0.946" style="--phase:-7.8337s" transform="translate(-278.46 -42.19)"/>
+     <use href="#tile" class="r1" fill-opacity="0.698" style="--phase:-8.5062s" transform="translate(-278.46 -28.12)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-7.0946s" transform="translate(-278.46 -14.06)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-10.2985s" transform="translate(-278.46 0.00)"/>
+     <use href="#tile" class="r4" fill-opacity="0.449" style="--phase:-4.0390s" transform="translate(-278.46 14.06)"/>
+     <use href="#tile" class="r5" fill-opacity="0.446" style="--phase:-2.6727s" transform="translate(-278.46 28.12)"/>
+     <use href="#tile" class="r6" fill-opacity="0.412" style="--phase:-0.9642s" transform="translate(-278.46 42.19)"/>
+    </g>
+    <g>
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-3.7434s" transform="translate(-264.18 -42.19)"/>
+     <use href="#tile" class="r1" fill-opacity="0.468" style="--phase:-4.5775s" transform="translate(-264.18 -28.12)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-7.4087s" transform="translate(-264.18 -14.06)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-9.2449s" transform="translate(-264.18 0.00)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-7.8298s" transform="translate(-264.18 14.06)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-7.8890s" transform="translate(-264.18 28.12)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-1.1529s" transform="translate(-264.18 42.19)"/>
+    </g>
+    <g>
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-3.1367s" transform="translate(-249.90 -42.19)"/>
+     <use href="#tile" class="r1" fill-opacity="0.676" style="--phase:-4.6010s" transform="translate(-249.90 -28.12)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-1.6601s" transform="translate(-249.90 -14.06)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-0.3579s" transform="translate(-249.90 0.00)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-1.8040s" transform="translate(-249.90 14.06)"/>
+     <use href="#tile" class="r5" fill-opacity="0.790" style="--phase:-5.2201s" transform="translate(-249.90 28.12)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-9.7271s" transform="translate(-249.90 42.19)"/>
+    </g>
+    <g>
+     <use href="#tile" class="r0" fill-opacity="0.615" style="--phase:-7.2966s" transform="translate(-235.62 -42.19)"/>
+     <use href="#tile" class="r1" fill-opacity="0.437" style="--phase:-0.5588s" transform="translate(-235.62 -28.12)"/>
+     <use href="#tile" class="r2" fill-opacity="0.779" style="--phase:-2.5085s" transform="translate(-235.62 -14.06)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-9.2808s" transform="translate(-235.62 0.00)"/>
+     <use href="#tile" class="r4" fill-opacity="0.481" style="--phase:-0.0054s" transform="translate(-235.62 14.06)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-2.3696s" transform="translate(-235.62 28.12)"/>
+     <use href="#tile" class="r6" fill-opacity="0.927" style="--phase:-8.8287s" transform="translate(-235.62 42.19)"/>
+    </g>
+    <g>
+     <use href="#tile" class="r0" fill-opacity="0.810" style="--phase:-10.0501s" transform="translate(-221.34 -42.19)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-8.0887s" transform="translate(-221.34 -28.12)"/>
+     <use href="#tile" class="r2" fill-opacity="0.735" style="--phase:-4.0550s" transform="translate(-221.34 -14.06)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-3.9483s" transform="translate(-221.34 0.00)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-4.6459s" transform="translate(-221.34 14.06)"/>
+     <use href="#tile" class="r5" fill-opacity="0.752" style="--phase:-10.3021s" transform="translate(-221.34 28.12)"/>
+     <use href="#tile" class="r6" fill-opacity="0.588" style="--phase:-2.1072s" transform="translate(-221.34 42.19)"/>
+    </g>
+    <g>
+     <use href="#tile" class="r0" fill-opacity="0.790" style="--phase:-0.3962s" transform="translate(-207.06 -42.19)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-6.1542s" transform="translate(-207.06 -28.12)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-2.7156s" transform="translate(-207.06 -14.06)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-1.2073s" transform="translate(-207.06 0.00)"/>
+     <use href="#tile" class="r4" fill-opacity="0.517" style="--phase:-0.1033s" transform="translate(-207.06 14.06)"/>
+     <use href="#tile" class="r5" fill-opacity="0.614" style="--phase:-9.1882s" transform="translate(-207.06 28.12)"/>
+     <use href="#tile" class="r6" fill-opacity="0.447" style="--phase:-4.0588s" transform="translate(-207.06 42.19)"/>
+    </g>
+    <g class="near" style="--x:-192.7800px;--pull:0.035714">
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-0.0326s" transform="translate(-192.70 -42.31) rotate(0.08) scale(0.9998)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-2.9056s" transform="translate(-191.85 -29.85) rotate(1.13) scale(0.9966)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-0.0899s" transform="translate(-192.72 -14.20) rotate(0.09) scale(0.9997)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-4.9859s" transform="translate(-190.82 -5.23) rotate(3.25) scale(0.9902)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-9.9267s" transform="translate(-192.77 14.04) rotate(0.02) scale(1.0000)"/>
+     <use href="#tile" class="r5" fill-opacity="0.450" style="--phase:-10.3619s" transform="translate(-192.77 28.06) rotate(0.04) scale(0.9999)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-9.8611s" transform="translate(-192.78 42.16) rotate(0.01) scale(1.0000)"/>
+    </g>
+    <g class="near" style="--x:-178.5000px;--pull:0.107143">
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-3.0128s" transform="translate(-175.21 -47.08) rotate(3.61) scale(0.9891)"/>
+     <use href="#tile" class="r1" fill-opacity="0.418" style="--phase:-0.3746s" transform="translate(-178.20 -28.67) rotate(0.38) scale(0.9988)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-1.7262s" transform="translate(-177.52 -16.22) rotate(1.48) scale(0.9955)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-5.2064s" transform="translate(-172.04 -15.58) rotate(10.72) scale(0.9677)"/>
+     <use href="#tile" class="r4" fill-opacity="0.902" style="--phase:-2.9461s" transform="translate(-176.97 8.75) rotate(3.47) scale(0.9896)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-1.8114s" transform="translate(-178.01 25.61) rotate(1.59) scale(0.9952)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-6.2855s" transform="translate(-173.64 16.52) rotate(16.29) scale(0.9510)"/>
+    </g>
+    <g class="near" style="--x:-164.2200px;--pull:0.178571">
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-3.6242s" transform="translate(-156.68 -52.44) rotate(8.49) scale(0.9744)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-4.1385s" transform="translate(-155.55 -41.82) rotate(11.04) scale(0.9668)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-3.7664s" transform="translate(-158.17 -25.94) rotate(9.15) scale(0.9725)"/>
+     <use href="#tile" class="r3" fill-opacity="0.704" style="--phase:-2.3437s" transform="translate(-162.20 -5.35) rotate(3.91) scale(0.9882)"/>
+     <use href="#tile" class="r4" fill-opacity="0.903" style="--phase:-9.3099s" transform="translate(-164.22 14.05) rotate(0.01) scale(1.0000)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-2.1789s" transform="translate(-163.25 23.05) rotate(3.48) scale(0.9895)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-7.9715s" transform="translate(-143.83 -21.34) rotate(47.32) scale(0.8576)"/>
+    </g>
+    <g class="near" style="--x:-149.9400px;--pull:0.250000">
+     <use href="#tile" class="r0" fill-opacity="0.581" style="--phase:-10.4627s" transform="translate(-149.67 -42.57) rotate(0.33) scale(0.9990)"/>
+     <use href="#tile" class="r1" fill-opacity="0.491" style="--phase:-10.5858s" transform="translate(-149.66 -28.61) rotate(0.41) scale(0.9988)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-2.0856s" transform="translate(-147.24 -19.54) rotate(4.56) scale(0.9863)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-4.6268s" transform="translate(-139.27 -23.03) rotate(19.45) scale(0.9415)"/>
+     <use href="#tile" class="r4" fill-opacity="0.699" style="--phase:-2.6762s" transform="translate(-147.41 5.30) rotate(6.83) scale(0.9794)"/>
+     <use href="#tile" class="r5" fill-opacity="0.603" style="--phase:-6.9662s" transform="translate(-127.29 -28.52) rotate(48.17) scale(0.8550)"/>
+     <use href="#tile" class="r6" fill-opacity="0.630" style="--phase:-5.6096s" transform="translate(-141.91 3.71) rotate(29.45) scale(0.9114)"/>
+    </g>
+    <g class="near" style="--x:-135.6600px;--pull:0.321429">
+     <use href="#tile" class="r0" fill-opacity="0.612" style="--phase:-3.1147s" transform="translate(-126.41 -53.20) rotate(11.50) scale(0.9654)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-0.7778s" transform="translate(-134.46 -30.06) rotate(1.84) scale(0.9945)"/>
+     <use href="#tile" class="r2" fill-opacity="0.947" style="--phase:-8.0511s" transform="translate(-67.26 -74.79) rotate(87.24) scale(0.7375)"/>
+     <use href="#tile" class="r3" fill-opacity="0.929" style="--phase:-3.4049s" transform="translate(-129.27 -14.84) rotate(13.57) scale(0.9592)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-2.6828s" transform="translate(-132.71 3.84) rotate(8.82) scale(0.9735)"/>
+     <use href="#tile" class="r5" fill-opacity="0.416" style="--phase:-8.9958s" transform="translate(-135.66 28.12) rotate(0.00) scale(1.0000)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-0.4611s" transform="translate(-135.58 40.56) rotate(1.28) scale(0.9961)"/>
+    </g>
+    <g class="near" style="--x:-121.3800px;--pull:0.392857">
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-1.9216s" transform="translate(-116.69 -47.68) rotate(6.33) scale(0.9809)"/>
+     <use href="#tile" class="r1" fill-opacity="0.553" style="--phase:-6.5572s" transform="translate(-70.89 -70.43) rotate(65.80) scale(0.8020)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-6.7360s" transform="translate(-73.44 -62.52) rotate(70.01) scale(0.7893)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-8.3536s" transform="translate(-43.77 -65.54) rotate(116.55) scale(0.6493)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-0.0098s" transform="translate(-121.17 13.16) rotate(0.85) scale(0.9974)"/>
+     <use href="#tile" class="r5" fill-opacity="0.919" style="--phase:-0.3757s" transform="translate(-121.19 26.57) rotate(1.41) scale(0.9958)"/>
+     <use href="#tile" class="r6" fill-opacity="0.526" style="--phase:-2.6825s" transform="translate(-120.66 30.00) rotate(10.78) scale(0.9676)"/>
+    </g>
+    <g class="near" style="--x:-107.1000px;--pull:0.464286">
+     <use href="#tile" class="r0" fill-opacity="0.416" style="--phase:-10.6178s" transform="translate(-106.55 -42.81) rotate(0.81) scale(0.9976)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-1.9189s" transform="translate(-102.76 -34.02) rotate(7.47) scale(0.9775)"/>
+     <use href="#tile" class="r2" fill-opacity="0.567" style="--phase:-3.2622s" transform="translate(-98.08 -28.51) rotate(18.08) scale(0.9456)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-8.0005s" transform="translate(-33.63 -58.06) rotate(124.12) scale(0.6265)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-5.5096s" transform="translate(-86.54 -27.94) rotate(52.56) scale(0.8418)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-2.9288s" transform="translate(-104.87 13.88) rotate(14.86) scale(0.9553)"/>
+     <use href="#tile" class="r6" fill-opacity="0.814" style="--phase:-1.6274s" transform="translate(-107.13 36.14) rotate(5.92) scale(0.9822)"/>
+    </g>
+    <g class="near" style="--x:-92.8200px;--pull:0.535714">
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-10.3632s" transform="translate(-92.44 -42.58) rotate(0.60) scale(0.9982)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-8.8058s" transform="translate(-92.82 -28.13) rotate(0.00) scale(1.0000)"/>
+     <use href="#tile" class="r2" fill-opacity="0.863" style="--phase:-4.3076s" transform="translate(-75.28 -36.66) rotate(35.94) scale(0.8919)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-2.7536s" transform="translate(-87.78 -11.44) rotate(15.38) scale(0.9537)"/>
+     <use href="#tile" class="r4" fill-opacity="0.651" style="--phase:-6.3299s" transform="translate(-60.21 -36.67) rotate(82.77) scale(0.7509)"/>
+     <use href="#tile" class="r5" fill-opacity="0.702" style="--phase:-2.2759s" transform="translate(-91.85 18.61) rotate(11.19) scale(0.9663)"/>
+     <use href="#tile" class="r6" fill-opacity="0.598" style="--phase:-0.4475s" transform="translate(-92.96 40.28) rotate(2.10) scale(0.9937)"/>
+    </g>
+    <g class="near" style="--x:-78.5400px;--pull:0.607143">
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-10.0881s" transform="translate(-78.31 -42.39) rotate(0.39) scale(0.9988)"/>
+     <use href="#tile" class="r1" fill-opacity="0.713" style="--phase:-4.1011s" transform="translate(-58.85 -45.15) rotate(36.86) scale(0.8891)"/>
+     <use href="#tile" class="r2" fill-opacity="0.999" style="--phase:-10.0526s" transform="translate(-78.41 -14.28) rotate(0.36) scale(0.9989)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-0.0766s" transform="translate(-78.19 -0.96) rotate(1.45) scale(0.9956)"/>
+     <use href="#tile" class="r4" fill-opacity="0.841" style="--phase:-6.7756s" transform="translate(-39.22 -36.32) rotate(109.68) scale(0.6700)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-9.0907s" transform="translate(-78.54 28.12) rotate(0.01) scale(1.0000)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-7.7892s" transform="translate(-34.01 -34.31) rotate(152.24) scale(0.5419)"/>
+    </g>
+    <g class="near" style="--x:-64.2600px;--pull:0.678571">
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-3.2311s" transform="translate(-49.39 -50.82) rotate(25.96) scale(0.9219)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-8.9538s" transform="translate(-64.26 -28.13) rotate(0.00) scale(1.0000)"/>
+     <use href="#tile" class="r2" fill-opacity="0.534" style="--phase:-0.6554s" transform="translate(-63.18 -15.73) rotate(3.40) scale(0.9898)"/>
+     <use href="#tile" class="r3" fill-opacity="0.523" style="--phase:-5.6497s" transform="translate(-37.63 -30.69) rotate(81.20) scale(0.7557)"/>
+     <use href="#tile" class="r4" fill-opacity="0.415" style="--phase:-1.8645s" transform="translate(-63.19 8.08) rotate(10.47) scale(0.9685)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-8.0443s" transform="translate(-13.20 -28.43) rotate(183.81) scale(0.4469)"/>
+     <use href="#tile" class="r6" fill-opacity="0.775" style="--phase:-5.0235s" transform="translate(-62.25 3.21) rotate(62.84) scale(0.8109)"/>
+    </g>
+    <g class="near" style="--x:-49.9800px;--pull:0.750000">
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-7.8695s" transform="translate(18.81 -20.02) rotate(192.73) scale(0.4200)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-6.8501s" transform="translate(3.75 -33.16) rotate(138.97) scale(0.5818)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-9.6057s" transform="translate(-49.95 -14.11) rotate(0.12) scale(0.9996)"/>
+     <use href="#tile" class="r3" fill-opacity="0.651" style="--phase:-10.6214s" transform="translate(-49.78 -0.55) rotate(1.31) scale(0.9961)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-8.4138s" transform="translate(1.03 -16.51) rotate(226.41) scale(0.3187)"/>
+     <use href="#tile" class="r5" fill-opacity="0.511" style="--phase:-1.9149s" transform="translate(-50.67 22.09) rotate(12.03) scale(0.9638)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-9.0060s" transform="translate(-49.98 42.19) rotate(0.00) scale(1.0000)"/>
+    </g>
+    <g class="near" style="--x:-35.7000px;--pull:0.821429">
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-9.0484s" transform="translate(-35.70 -42.19) rotate(0.01) scale(1.0000)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-0.4498s" transform="translate(-34.58 -28.80) rotate(3.23) scale(0.9903)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-2.0702s" transform="translate(-32.17 -17.58) rotate(14.80) scale(0.9554)"/>
+     <use href="#tile" class="r3" fill-opacity="0.705" style="--phase:-0.3109s" transform="translate(-35.40 -0.81) rotate(2.71) scale(0.9918)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-0.6997s" transform="translate(-35.72 12.59) rotate(4.32) scale(0.9870)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-6.6557s" transform="translate(-22.38 -13.19) rotate(142.39) scale(0.5715)"/>
+     <use href="#tile" class="r6" fill-opacity="0.623" style="--phase:-5.7994s" transform="translate(-37.94 -0.35) rotate(104.17) scale(0.6865)"/>
+    </g>
+    <g class="near" style="--x:-21.4200px;--pull:0.892857">
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-8.0491s" transform="translate(12.83 0.00) rotate(242.19) scale(0.2712)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-1.1499s" transform="translate(-19.17 -28.75) rotate(7.46) scale(0.9776)"/>
+     <use href="#tile" class="r2" fill-opacity="0.599" style="--phase:-4.7131s" transform="translate(-7.47 -18.61) rotate(72.20) scale(0.7827)"/>
+     <use href="#tile" class="r3" fill-opacity="0.784" style="--phase:-0.4875s" transform="translate(-21.17 -0.66) rotate(3.67) scale(0.9889)"/>
+     <use href="#tile" class="r4" fill-opacity="0.505" style="--phase:-4.1337s" transform="translate(-21.23 2.49) rotate(55.07) scale(0.8343)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-4.4818s" transform="translate(-26.49 10.35) rotate(64.99) scale(0.8044)"/>
+     <use href="#tile" class="r6" fill-opacity="0.636" style="--phase:-3.4522s" transform="translate(-29.87 29.25) rotate(38.68) scale(0.8836)"/>
+    </g>
+    <g class="near" style="--x:-7.1400px;--pull:0.964286">
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-6.6908s" transform="translate(19.98 -6.47) rotate(169.19) scale(0.4909)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-5.6760s" transform="translate(12.61 -13.99) rotate(116.58) scale(0.6492)"/>
+     <use href="#tile" class="r2" fill-opacity="0.574" style="--phase:-6.0085s" transform="translate(5.71 -7.58) rotate(132.39) scale(0.6016)"/>
+     <use href="#tile" class="r3" fill-opacity="0.938" style="--phase:-0.8120s" transform="translate(-7.01 -0.34) rotate(5.73) scale(0.9828)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-2.8244s" transform="translate(-9.43 10.88) rotate(28.94) scale(0.9129)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-9.2289s" transform="translate(-7.15 28.12) rotate(0.03) scale(0.9999)"/>
+     <use href="#tile" class="r6" fill-opacity="0.888" style="--phase:-8.5162s" transform="translate(-1.82 -3.78) rotate(299.76) scale(0.0980)"/>
+    </g>
+    <g class="near" style="--x:7.1400px;--pull:0.964286">
+     <use href="#tile" class="r0" fill-opacity="0.986" style="--phase:-8.7372s" transform="translate(0.48 1.64) rotate(319.06) scale(0.0399)"/>
+     <use href="#tile" class="r1" fill-opacity="0.878" style="--phase:-0.6803s" transform="translate(8.19 -27.39) rotate(4.96) scale(0.9851)"/>
+     <use href="#tile" class="r2" fill-opacity="0.480" style="--phase:-2.6935s" transform="translate(9.28 -11.15) rotate(26.65) scale(0.9198)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-9.0559s" transform="translate(7.14 0.00) rotate(0.01) scale(1.0000)"/>
+     <use href="#tile" class="r4" fill-opacity="0.515" style="--phase:-10.1258s" transform="translate(7.05 14.07) rotate(0.67) scale(0.9980)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-0.7049s" transform="translate(5.83 27.97) rotate(5.10) scale(0.9847)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-1.6029s" transform="translate(2.72 41.15) rotate(12.05) scale(0.9637)"/>
+    </g>
+    <g class="near" style="--x:21.4200px;--pull:0.892857">
+     <use href="#tile" class="r0" fill-opacity="0.448" style="--phase:-10.4752s" transform="translate(21.77 -41.81) rotate(1.22) scale(0.9963)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-3.3237s" transform="translate(25.72 -18.23) rotate(36.01) scale(0.8916)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-7.0677s" transform="translate(7.23 9.46) rotate(177.94) scale(0.4645)"/>
+     <use href="#tile" class="r3" fill-opacity="0.642" style="--phase:-9.6195s" transform="translate(21.41 0.03) rotate(0.16) scale(0.9995)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-2.1358s" transform="translate(18.23 16.10) rotate(16.88) scale(0.9492)"/>
+     <use href="#tile" class="r5" fill-opacity="0.603" style="--phase:-10.0394s" transform="translate(21.27 28.17) rotate(0.51) scale(0.9985)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-3.5532s" transform="translate(5.19 41.17) rotate(40.87) scale(0.8770)"/>
+    </g>
+    <g class="near" style="--x:35.7000px;--pull:0.821429">
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-5.0660s" transform="translate(41.40 -9.08) rotate(77.46) scale(0.7669)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-0.5719s" transform="translate(36.16 -26.68) rotate(3.74) scale(0.9888)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-9.6044s" transform="translate(35.70 -14.02) rotate(0.14) scale(0.9996)"/>
+     <use href="#tile" class="r3" fill-opacity="0.649" style="--phase:-7.2932s" transform="translate(1.44 16.71) rotate(176.23) scale(0.4697)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-4.3111s" transform="translate(21.35 23.83) rotate(55.19) scale(0.8339)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-10.6516s" transform="translate(35.18 28.45) rotate(1.50) scale(0.9955)"/>
+     <use href="#tile" class="r6" fill-opacity="0.799" style="--phase:-0.8836s" transform="translate(33.26 43.04) rotate(5.26) scale(0.9842)"/>
+    </g>
+    <g class="near" style="--x:49.9800px;--pull:0.750000">
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-1.0876s" transform="translate(51.09 -38.95) rotate(5.90) scale(0.9822)"/>
+     <use href="#tile" class="r1" fill-opacity="0.803" style="--phase:-3.4748s" transform="translate(50.25 -12.05) rotate(32.90) scale(0.9010)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-8.0751s" transform="translate(2.33 19.75) rotate(205.03) scale(0.3830)"/>
+     <use href="#tile" class="r3" fill-opacity="0.499" style="--phase:-0.9912s" transform="translate(49.12 2.22) rotate(5.37) scale(0.9839)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-3.3688s" transform="translate(40.48 24.03) rotate(31.02) scale(0.9066)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-9.6466s" transform="translate(49.92 28.17) rotate(0.14) scale(0.9996)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-5.8960s" transform="translate(1.76 45.95) rotate(98.69) scale(0.7030)"/>
+    </g>
+    <g class="near" style="--x:64.2600px;--pull:0.678571">
+     <use href="#tile" class="r0" fill-opacity="0.829" style="--phase:-10.3133s" transform="translate(64.37 -41.73) rotate(0.69) scale(0.9979)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-3.4399s" transform="translate(63.10 -10.61) rotate(29.20) scale(0.9121)"/>
+     <use href="#tile" class="r2" fill-opacity="0.699" style="--phase:-3.3296s" transform="translate(60.34 0.96) rotate(27.46) scale(0.9174)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-7.0433s" transform="translate(16.34 34.66) rotate(134.15) scale(0.5963)"/>
+     <use href="#tile" class="r4" fill-opacity="0.408" style="--phase:-7.6268s" transform="translate(-0.27 33.75) rotate(161.82) scale(0.5131)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-3.0045s" transform="translate(53.78 37.12) rotate(22.73) scale(0.9316)"/>
+     <use href="#tile" class="r6" fill-opacity="0.520" style="--phase:-3.5050s" transform="translate(46.85 51.84) rotate(30.26) scale(0.9089)"/>
+    </g>
+    <g class="near" style="--x:78.5400px;--pull:0.607143">
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-0.7824s" transform="translate(78.91 -39.44) rotate(3.50) scale(0.9895)"/>
+     <use href="#tile" class="r1" fill-opacity="0.614" style="--phase:-4.5095s" transform="translate(72.15 2.40) rotate(44.76) scale(0.8653)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-7.3859s" transform="translate(27.54 38.79) rotate(134.19) scale(0.5962)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-3.1031s" transform="translate(72.23 13.27) rotate(21.57) scale(0.9351)"/>
+     <use href="#tile" class="r4" fill-opacity="0.998" style="--phase:-3.2400s" transform="translate(69.06 27.10) rotate(23.35) scale(0.9297)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-5.3491s" transform="translate(42.51 52.12) rotate(64.42) scale(0.8062)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-1.8993s" transform="translate(72.70 47.01) rotate(9.62) scale(0.9710)"/>
+    </g>
+    <g class="near" style="--x:92.8200px;--pull:0.535714">
+     <use href="#tile" class="r0" fill-opacity="0.759" style="--phase:-2.4716s" transform="translate(93.09 -30.72) rotate(12.80) scale(0.9615)"/>
+     <use href="#tile" class="r1" fill-opacity="0.433" style="--phase:-2.6649s" transform="translate(91.38 -15.85) rotate(14.54) scale(0.9563)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-10.1311s" transform="translate(92.76 -13.75) rotate(0.38) scale(0.9989)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-0.2431s" transform="translate(92.36 1.26) rotate(1.62) scale(0.9951)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-8.9125s" transform="translate(92.82 14.06) rotate(0.00) scale(1.0000)"/>
+     <use href="#tile" class="r5" fill-opacity="0.827" style="--phase:-8.4435s" transform="translate(-4.82 49.15) rotate(163.11) scale(0.5092)"/>
+     <use href="#tile" class="r6" fill-opacity="0.483" style="--phase:-9.0249s" transform="translate(92.82 42.19) rotate(0.00) scale(1.0000)"/>
+    </g>
+    <g class="near" style="--x:107.1000px;--pull:0.464286">
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-5.5334s" transform="translate(96.48 6.94) rotate(53.06) scale(0.8403)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-10.5117s" transform="translate(107.04 -27.46) rotate(0.68) scale(0.9980)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-8.9278s" transform="translate(107.10 -14.06) rotate(0.00) scale(1.0000)"/>
+     <use href="#tile" class="r3" fill-opacity="0.961" style="--phase:-3.3772s" transform="translate(99.55 16.33) rotate(19.30) scale(0.9419)"/>
+     <use href="#tile" class="r4" fill-opacity="0.598" style="--phase:-10.6040s" transform="translate(106.75 14.74) rotate(0.79) scale(0.9976)"/>
+     <use href="#tile" class="r5" fill-opacity="0.418" style="--phase:-9.4172s" transform="translate(107.08 28.15) rotate(0.04) scale(0.9999)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-8.9595s" transform="translate(107.10 42.19) rotate(0.00) scale(1.0000)"/>
+    </g>
+    <g class="near" style="--x:121.3800px;--pull:0.392857">
+     <use href="#tile" class="r0" fill-opacity="0.897" style="--phase:-0.1627s" transform="translate(121.36 -40.97) rotate(1.06) scale(0.9968)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-8.3188s" transform="translate(59.82 55.11) rotate(115.38) scale(0.6528)"/>
+     <use href="#tile" class="r2" fill-opacity="0.490" style="--phase:-1.3473s" transform="translate(120.34 -9.91) rotate(3.94) scale(0.9881)"/>
+     <use href="#tile" class="r3" fill-opacity="0.612" style="--phase:-7.3628s" transform="translate(67.22 59.70) rotate(86.19) scale(0.7406)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-7.6443s" transform="translate(53.80 69.07) rotate(94.20) scale(0.7165)"/>
+     <use href="#tile" class="r5" fill-opacity="0.408" style="--phase:-4.7695s" transform="translate(98.51 54.09) rotate(32.58) scale(0.9020)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-2.7189s" transform="translate(113.06 51.51) rotate(11.03) scale(0.9668)"/>
+    </g>
+    <g class="near" style="--x:135.6600px;--pull:0.321429">
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-7.0922s" transform="translate(111.11 27.50) rotate(64.58) scale(0.8057)"/>
+     <use href="#tile" class="r1" fill-opacity="0.603" style="--phase:-10.3678s" transform="translate(135.60 -27.68) rotate(0.36) scale(0.9989)"/>
+     <use href="#tile" class="r2" fill-opacity="0.816" style="--phase:-6.0447s" transform="translate(113.64 31.89) rotate(44.73) scale(0.8654)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-9.8101s" transform="translate(135.62 0.12) rotate(0.10) scale(0.9997)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-10.0797s" transform="translate(135.55 14.28) rotate(0.20) scale(0.9994)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-4.5424s" transform="translate(118.01 50.89) rotate(24.06) scale(0.9276)"/>
+     <use href="#tile" class="r6" fill-opacity="0.659" style="--phase:-4.6532s" transform="translate(114.25 64.61) rotate(25.30) scale(0.9239)"/>
+    </g>
+    <g class="near" style="--x:149.9400px;--pull:0.250000">
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-10.5124s" transform="translate(149.90 -41.68) rotate(0.36) scale(0.9989)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-0.8280s" transform="translate(149.60 -26.09) rotate(1.51) scale(0.9955)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-7.0826s" transform="translate(121.07 41.25) rotate(50.07) scale(0.8493)"/>
+     <use href="#tile" class="r3" fill-opacity="0.430" style="--phase:-1.4461s" transform="translate(148.67 3.43) rotate(2.73) scale(0.9918)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-3.4480s" transform="translate(143.23 26.74) rotate(10.81) scale(0.9675)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-1.6933s" transform="translate(147.57 32.04) rotate(3.37) scale(0.9899)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-1.3817s" transform="translate(147.83 45.09) rotate(2.58) scale(0.9922)"/>
+    </g>
+    <g class="near" style="--x:164.2200px;--pull:0.178571">
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-6.3023s" transform="translate(155.58 -3.32) rotate(27.32) scale(0.9178)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-5.9773s" transform="translate(154.37 5.34) rotate(24.23) scale(0.9271)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-8.2323s" transform="translate(131.22 47.22) rotate(51.14) scale(0.8461)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-4.9428s" transform="translate(154.91 20.98) rotate(15.97) scale(0.9519)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-3.7280s" transform="translate(158.30 25.71) rotate(8.97) scale(0.9730)"/>
+     <use href="#tile" class="r5" fill-opacity="0.618" style="--phase:-0.5002s" transform="translate(163.67 29.09) rotate(0.75) scale(0.9978)"/>
+     <use href="#tile" class="r6" fill-opacity="0.421" style="--phase:-3.4914s" transform="translate(157.22 51.76) rotate(7.90) scale(0.9762)"/>
+    </g>
+    <g class="near" style="--x:178.5000px;--pull:0.107143">
+     <use href="#tile" class="r0" fill-opacity="0.588" style="--phase:-4.8534s" transform="translate(176.21 -27.43) rotate(9.22) scale(0.9723)"/>
+     <use href="#tile" class="r1" fill-opacity="0.757" style="--phase:-9.9603s" transform="translate(178.48 -28.04) rotate(0.05) scale(0.9998)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-4.4021s" transform="translate(174.98 -2.68) rotate(7.52) scale(0.9774)"/>
+     <use href="#tile" class="r3" fill-opacity="0.697" style="--phase:-3.0594s" transform="translate(176.42 5.52) rotate(3.71) scale(0.9888)"/>
+     <use href="#tile" class="r4" fill-opacity="0.973" style="--phase:-8.2860s" transform="translate(152.90 54.30) rotate(31.17) scale(0.9062)"/>
+     <use href="#tile" class="r5" fill-opacity="0.663" style="--phase:-6.7439s" transform="translate(161.77 53.18) rotate(19.15) scale(0.9424)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-2.5192s" transform="translate(176.10 45.79) rotate(2.64) scale(0.9920)"/>
+    </g>
+    <g class="near" style="--x:192.7800px;--pull:0.035714">
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-6.8483s" transform="translate(190.95 -30.76) rotate(6.61) scale(0.9801)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-5.7097s" transform="translate(191.14 -20.73) rotate(4.37) scale(0.9868)"/>
+     <use href="#tile" class="r2" fill-opacity="0.515" style="--phase:-6.0154s" transform="translate(190.34 -5.98) rotate(4.92) scale(0.9852)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-2.5993s" transform="translate(192.24 1.50) rotate(0.93) scale(0.9972)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-9.6314s" transform="translate(192.78 14.07) rotate(0.01) scale(1.0000)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-5.7879s" transform="translate(188.97 34.95) rotate(4.51) scale(0.9864)"/>
+     <use href="#tile" class="r6" fill-opacity="0.433" style="--phase:-9.6797s" transform="translate(192.77 42.20) rotate(0.01) scale(1.0000)"/>
+    </g>
+    <g>
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-3.3979s" transform="translate(207.06 -42.19)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-8.6538s" transform="translate(207.06 -28.12)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-5.3183s" transform="translate(207.06 -14.06)"/>
+     <use href="#tile" class="r3" fill-opacity="0.592" style="--phase:-7.0368s" transform="translate(207.06 0.00)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-5.9403s" transform="translate(207.06 14.06)"/>
+     <use href="#tile" class="r5" fill-opacity="0.543" style="--phase:-10.6932s" transform="translate(207.06 28.12)"/>
+     <use href="#tile" class="r6" fill-opacity="0.622" style="--phase:-7.1511s" transform="translate(207.06 42.19)"/>
+    </g>
+    <g>
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-10.3822s" transform="translate(221.34 -42.19)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-0.7389s" transform="translate(221.34 -28.12)"/>
+     <use href="#tile" class="r2" fill-opacity="0.674" style="--phase:-4.1025s" transform="translate(221.34 -14.06)"/>
+     <use href="#tile" class="r3" fill-opacity="0.696" style="--phase:-8.6393s" transform="translate(221.34 0.00)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-7.6845s" transform="translate(221.34 14.06)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-9.1126s" transform="translate(221.34 28.12)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-2.6408s" transform="translate(221.34 42.19)"/>
+    </g>
+    <g>
+     <use href="#tile" class="r0" fill-opacity="0.944" style="--phase:-9.2355s" transform="translate(235.62 -42.19)"/>
+     <use href="#tile" class="r1" fill-opacity="0.802" style="--phase:-0.6217s" transform="translate(235.62 -28.12)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-4.3287s" transform="translate(235.62 -14.06)"/>
+     <use href="#tile" class="r3" fill-opacity="0.501" style="--phase:-6.8324s" transform="translate(235.62 0.00)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-3.8619s" transform="translate(235.62 14.06)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-8.5912s" transform="translate(235.62 28.12)"/>
+     <use href="#tile" class="r6" fill-opacity="0.580" style="--phase:-2.2522s" transform="translate(235.62 42.19)"/>
+    </g>
+    <g>
+     <use href="#tile" class="r0" fill-opacity="0.439" style="--phase:-6.1536s" transform="translate(249.90 -42.19)"/>
+     <use href="#tile" class="r1" fill-opacity="0.659" style="--phase:-7.4058s" transform="translate(249.90 -28.12)"/>
+     <use href="#tile" class="r2" fill-opacity="0.903" style="--phase:-7.2722s" transform="translate(249.90 -14.06)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-5.3963s" transform="translate(249.90 0.00)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-0.7058s" transform="translate(249.90 14.06)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-1.7446s" transform="translate(249.90 28.12)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-1.4043s" transform="translate(249.90 42.19)"/>
+    </g>
+    <g>
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-5.4480s" transform="translate(264.18 -42.19)"/>
+     <use href="#tile" class="r1" fill-opacity="0.488" style="--phase:-8.5668s" transform="translate(264.18 -28.12)"/>
+     <use href="#tile" class="r2" fill-opacity="0.681" style="--phase:-1.1177s" transform="translate(264.18 -14.06)"/>
+     <use href="#tile" class="r3" fill-opacity="0.440" style="--phase:-6.6847s" transform="translate(264.18 0.00)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-2.9520s" transform="translate(264.18 14.06)"/>
+     <use href="#tile" class="r5" fill-opacity="0.813" style="--phase:-4.4532s" transform="translate(264.18 28.12)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-3.4067s" transform="translate(264.18 42.19)"/>
+    </g>
+    <g>
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-7.8543s" transform="translate(278.46 -42.19)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-9.9967s" transform="translate(278.46 -28.12)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-3.0878s" transform="translate(278.46 -14.06)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-1.6027s" transform="translate(278.46 0.00)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-8.8983s" transform="translate(278.46 14.06)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-7.5135s" transform="translate(278.46 28.12)"/>
+     <use href="#tile" class="r6" fill-opacity="0.776" style="--phase:-3.9450s" transform="translate(278.46 42.19)"/>
+    </g>
+    <g>
+     <use href="#tile" class="r0" fill-opacity="0.488" style="--phase:-5.6060s" transform="translate(292.74 -42.19)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-7.6947s" transform="translate(292.74 -28.12)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-8.5922s" transform="translate(292.74 -14.06)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-3.3197s" transform="translate(292.74 0.00)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-0.2814s" transform="translate(292.74 14.06)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-10.3943s" transform="translate(292.74 28.12)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-0.6249s" transform="translate(292.74 42.19)"/>
+    </g>
+    <g>
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-1.0725s" transform="translate(307.02 -42.19)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-4.4059s" transform="translate(307.02 -28.12)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-5.9129s" transform="translate(307.02 -14.06)"/>
+     <use href="#tile" class="r3" fill-opacity="0.683" style="--phase:-9.6236s" transform="translate(307.02 0.00)"/>
+     <use href="#tile" class="r4" fill-opacity="0.651" style="--phase:-6.8030s" transform="translate(307.02 14.06)"/>
+     <use href="#tile" class="r5" fill-opacity="0.741" style="--phase:-7.3978s" transform="translate(307.02 28.12)"/>
+     <use href="#tile" class="r6" fill-opacity="0.614" style="--phase:-6.5640s" transform="translate(307.02 42.19)"/>
+    </g>
+    <g>
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-7.5628s" transform="translate(321.30 -42.19)"/>
+     <use href="#tile" class="r1" fill-opacity="0.420" style="--phase:-6.0583s" transform="translate(321.30 -28.12)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-0.5105s" transform="translate(321.30 -14.06)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-4.0205s" transform="translate(321.30 0.00)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-6.4740s" transform="translate(321.30 14.06)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-8.1439s" transform="translate(321.30 28.12)"/>
+     <use href="#tile" class="r6" fill-opacity="0.712" style="--phase:-9.0383s" transform="translate(321.30 42.19)"/>
+    </g>
+    <g>
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-4.1000s" transform="translate(335.58 -42.19)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-10.5246s" transform="translate(335.58 -28.12)"/>
+     <use href="#tile" class="r2" fill-opacity="0.996" style="--phase:-8.2247s" transform="translate(335.58 -14.06)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-3.0465s" transform="translate(335.58 0.00)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-7.0864s" transform="translate(335.58 14.06)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-7.3622s" transform="translate(335.58 28.12)"/>
+     <use href="#tile" class="r6" fill-opacity="0.075" style="--phase:-4.5608s" transform="translate(335.58 42.19)"/>
+    </g>
+    <g>
+     <use href="#tile" class="r0" fill-opacity="0.075" style="--phase:-8.3469s" transform="translate(349.86 -42.19)"/>
+     <use href="#tile" class="r1" fill-opacity="0.075" style="--phase:-2.2006s" transform="translate(349.86 -28.12)"/>
+     <use href="#tile" class="r2" fill-opacity="0.514" style="--phase:-8.0256s" transform="translate(349.86 -14.06)"/>
+     <use href="#tile" class="r3" fill-opacity="0.637" style="--phase:-5.2425s" transform="translate(349.86 0.00)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-3.2157s" transform="translate(349.86 14.06)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-5.6630s" transform="translate(349.86 28.12)"/>
+     <use href="#tile" class="r6" fill-opacity="0.518" style="--phase:-2.9448s" transform="translate(349.86 42.19)"/>
+    </g>
+    <g>
+     <use href="#tile" class="r0" fill-opacity="0.478" style="--phase:-2.5972s" transform="translate(364.14 -42.19)"/>
+     <use href="#tile" class="r1" fill-opacity="0.485" style="--phase:-9.9209s" transform="translate(364.14 -28.12)"/>
+     <use href="#tile" class="r2" fill-opacity="0.075" style="--phase:-0.3311s" transform="translate(364.14 -14.06)"/>
+     <use href="#tile" class="r3" fill-opacity="0.075" style="--phase:-7.7581s" transform="translate(364.14 0.00)"/>
+     <use href="#tile" class="r4" fill-opacity="0.075" style="--phase:-8.7003s" transform="translate(364.14 14.06)"/>
+     <use href="#tile" class="r5" fill-opacity="0.075" style="--phase:-3.5637s" transform="translate(364.14 28.12)"/>
+     <use href="#tile" class="r6" fill-opacity="0.796" style="--phase:-6.7458s" transform="translate(364.14 42.19)"/>
+    </g>
+   </g>
+   <g id="lens">
+    <circle r="73.125" fill="url(#shadow)"/>
+    <g stroke="#dcbeff" stroke-width="1.35">
+     <circle r="15.8625" fill="#030308"/>
+     <path d="M39.1 -2.24 A41.625 6.525 0 1 1 -39.77 -1.93" transform="rotate(-14.324)" fill="none"/>
+    </g>
+   </g>
+  </g>
+ </g>
 </svg>
