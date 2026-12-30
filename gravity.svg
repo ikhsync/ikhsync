@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 840 308" width="840" height="308">
+ <title>Contribution orbit · An illustrated 52-week calendar</title>
+ <defs>
+  <radialGradient id="halo"><stop stop-color="#fcdfff"/><stop offset=".23" stop-color="#d692ff"/><stop offset=".36" stop-color="#6427a3"/><stop offset="1" stop-color="#160828" stop-opacity="0"/></radialGradient>
+  <linearGradient id="edge" x2="0" y2="1"><stop stop-color="#f9ddff"/><stop offset=".12" stop-color="#8c40e2"/><stop offset=".6" stop-color="#260d4e"/><stop offset="1" stop-color="#080610"/></linearGradient>
+  <pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><rect width="12" height="12" rx="2" fill="#35233f"/></pattern>
+  <g id="a">
+   <rect width="150" height="105" fill="url(#dots)"/>
+   <path stroke="#794c99" stroke-width="12" stroke-dasharray="12 33 12 18 12 48" d="M15 6h135M0 36h140M30 81h120M15 96h120"/>
+   <path stroke="#db9ffa" stroke-width="12" stroke-dasharray="12 48 12 3 12 48" d="M0 21h132M15 51h132M30 66h120"/>
+   <path stroke="#ab79d3" stroke-width="12" stroke-dasharray="12 18 12 48 12 18" d="M0 96h90M45 36h102M0 81h30M60 6h84"/>
+  </g>
+  <g id="b">
+   <rect width="90" height="105" fill="url(#dots)"/>
+   <path stroke="#a76dd1" stroke-width="12" d="M0 6h12M30 21h12M45 36h12M60 51h12M15 66h12M45 96h12M75 6h12M30 81h12"/>
+   <path stroke="#f1c0f8" stroke-width="12" d="M60 21h12M0 36h12M15 51h12M75 81h12M30 66h12"/>
+  </g>
+ </defs>
+ <style>
+  text{font-family:Arial,sans-serif;fill:#f6edff}
+  .mono{font:16px monospace;fill:#dcbaff}
+  .swirl{transform-origin:0 0;animation:orbit 8s ease-in infinite}
+  .late{animation-delay:-4s}.early{animation-delay:-2s}.last{animation-delay:-6s}
+  @keyframes orbit{0%{opacity:0;transform:rotate(0deg) scale(1)}10%,50%{opacity:1}78%{opacity:.8;transform:rotate(23deg) scale(.66)}100%{opacity:0;transform:rotate(150deg) scale(.03)}}
+  @media(prefers-reduced-motion:reduce){.swirl{animation:none}}
+ </style>
+ <rect width="840" height="308" rx="7" fill="#080610"/>
+ <text x="39" y="44" font-size="23" font-weight="bold"><tspan class="mono">03 </tspan>Contribution orbit</text>
+ <text x="800" y="44" text-anchor="end" class="mono">52 weeks · illustration</text>
+ <g transform="translate(420 128)">
+  <use xlink:href="#a" transform="translate(-390 -52)"/><use xlink:href="#b" transform="translate(-240 -52)"/>
+  <use xlink:href="#a" transform="translate(390 53) rotate(180)"/><use xlink:href="#b" transform="translate(240 53) rotate(180)"/>
+  <g class="swirl"><use xlink:href="#a" transform="translate(-150 -52)"/></g>
+  <g class="swirl late"><use xlink:href="#a" transform="translate(150 53) rotate(180)"/></g>
+  <g class="swirl early"><path stroke="#e0acfe" stroke-width="9" stroke-dasharray="9 34" d="M-140 21h110M40 -10h90M-95 -36h68"/></g>
+  <g class="swirl last"><path stroke="#ae7dc9" stroke-width="8" stroke-dasharray="8 26" d="M-125 -12h90M59 28h65M40 -45h80"/></g>
+  <circle r="94" fill="url(#halo)"/><circle r="22" fill="#020105" stroke="#ffe5ff" stroke-width="2"/>
+  <path d="M-52 0A52 9 0 1 0 52 0M-52 0Q-52 -7 -22 -8M52 0Q52 -7 22 -8" stroke="#eabfff" stroke-width="2" fill="none" transform="rotate(-19)"/>
+ </g>
+ <text text-anchor="middle" x="420" y="239" class="mono" letter-spacing="4">✧ END OF TRANSMISSION ✧</text>
+ <ellipse cx="420" cy="326" rx="500" ry="83" fill="url(#halo)" opacity=".48"/>
+ <ellipse cx="420" cy="340" rx="580" ry="63" fill="url(#edge)"/>
+</svg>

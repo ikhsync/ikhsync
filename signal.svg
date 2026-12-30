@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 90" width="840" height="90">
+ <title>Signal 001</title>
+ <style>
+ .scan{animation:decode 6s steps(45,end) infinite}
+ @keyframes decode{0%{width:0}45%,100%{width:675px}}
+ @media(prefers-reduced-motion:reduce){.scan{animation:none}}
+ </style>
+ <rect width="840" height="90" rx="6" fill="#100a1c"/>
+ <clipPath id="decode"><rect class="scan" x="164" width="670" height="90"/></clipPath>
+ <g font-family="monospace" font-size="19" fill="#d9b9ff">
+ <text x="25" y="52">SIGNAL 001</text>
+ <text x="170" y="52" clip-path="url(#decode)">Even here, a little light finds its way out.</text>
+ </g>
+</svg>
