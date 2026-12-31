@@ -1,98 +1,92 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="static" viewBox="0 0 840 180" width="840">
- <title>One last signal — SYNC in Morse code. End of transmission.</title>
- <view id="footer" viewBox="0 200 840 106"/>
- <view id="footer-mobile" viewBox="0 330 840 274"/>
- <style>
-  text{font:54px Consolas,monospace;fill:#f4edff;text-anchor:middle}
-  #footer:target ~ #message,#footer-mobile:target ~ #message{display:none}
-  .caption{font:400 12.5px Consolas,monospace;letter-spacing:2.15px;fill:#dcbeff;text-anchor:middle}
-  .compact{font-size:32px;letter-spacing:2px}
-  #stacked{display:none}
-  @media (max-width:265px){
-   #small-signature{display:none}
-   #stacked{display:inline;font-size:38px}
-  }
-  @media (max-width:720px){#signature{transform:scale(1.22)}}
-  @media (max-width:590px){#signature{transform:scale(1.45)}}
-  @media (max-width:480px){#signature{transform:scale(1.75)}}
-  @media (min-width:330px){#small-signature{transform:scale(.83)}}
-  @keyframes reveal{
-   0%,100%{opacity:.65}
-   8%,17%{opacity:1}
-   29%,92%{opacity:.65}
-  }
-  @keyframes glow-in{
-   0%,34%,100%{opacity:0}
-   10%,17%{opacity:1}
-  }
-  @media (prefers-reduced-motion:no-preference){
-   .letter{animation:reveal 6s ease-in-out var(--delay) infinite}
-   .letter rect{animation:glow-in 6s ease-in-out var(--delay) infinite}
-  }
-  #static:target .letter,#static:target .letter rect{animation:none}
-  @media (prefers-reduced-motion:reduce){.letter,.letter rect{animation:none}}
- </style>
- <defs>
-  <linearGradient id="limb" x2="0" y2="1">
-   <stop stop-color="#dcbeff"/><stop offset=".02" stop-color="#8835d3"/>
-   <stop offset=".1" stop-color="#201531"/><stop offset=".18" stop-color="#080610"/>
-  </linearGradient>
-  <filter id="glow" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB">
-   <feGaussianBlur stdDeviation="17"/>
-  </filter>
-  <path id="spark" d="M0-5Q0 0 5 0Q0 0 0 5Q0 0-5 0Q0 0 0-5Z" stroke="#dcbeff" fill="none" stroke-width=".85"/>
-  <clipPath id="wide"><rect width="840" height="106" rx="7"/></clipPath>
-  <clipPath id="narrow"><rect width="840" height="274" rx="7"/></clipPath>
- </defs>
- <g id="message">
-  <rect width="840" height="180" rx="6" fill="#100a1c"/>
-  <g fill="#191325" stroke="#413154" stroke-width="2">
-   <g class="letter" transform="translate(126 0)" style="--delay:0s">
-    <rect x="-87" y="20" width="174" height="140" rx="7"/>
-    <path d="M-24 60h.1M0 60h.1M24 60h.1" stroke="#c296fa" stroke-width="12" stroke-linecap="round"/>
-    <text y="136" stroke="none">S</text>
-   </g>
-   <g class="letter" transform="translate(322 0)" style="--delay:1.25s">
-    <rect x="-87" y="20" width="174" height="140" rx="7"/>
-    <path d="M-63 60h24M-21 60h.1M-3 60h24M39 60h24" stroke="#c296fa" stroke-width="12" stroke-linecap="round"/>
-    <text y="136" stroke="none">Y</text>
-   </g>
-   <g class="letter" transform="translate(518 0)" style="--delay:2.5s">
-    <rect x="-87" y="20" width="174" height="140" rx="7"/>
-    <path d="M-21 60h24M21 60h.1" stroke="#c296fa" stroke-width="12" stroke-linecap="round"/>
-    <text y="136" stroke="none">N</text>
-   </g>
-   <g class="letter" transform="translate(714 0)" style="--delay:3.75s">
-    <rect x="-87" y="20" width="174" height="140" rx="7"/>
-    <path d="M-51 60h24M-9 60h.1M9 60h24M51 60h.1" stroke="#c296fa" stroke-width="12" stroke-linecap="round"/>
-    <text y="136" stroke="none">C</text>
-   </g>
+<svg xmlns="http://www.w3.org/2000/svg" id="static" width="840" viewBox="0 0 840 170">
+  <title>One last signal. SYNC in Morse code, over 52 weeks.</title>
+  <view id="footer" viewBox="0 200 840 110"/>
+  <view id="footer-mobile" viewBox="0 330 840 232"/>
+  <style>
+    text{font:54px Consolas,"Liberation Mono",monospace;fill:#f4edff;text-anchor:middle}
+    #end,#mobile,view:target ~ #message{display:none}
+    #footer:target ~ #end,#footer-mobile:target ~ #mobile{display:inline}
+    .caption{font-size:14px;letter-spacing:2.15px;fill:#e0c7ff}
+    #mobile .caption{font-size:31px;letter-spacing:2px}
+    @media (max-width:720px){#signature{transform:scale(1.2)}}
+    @media (max-width:590px){#signature{transform:scale(1.45)}}
+    @media (max-width:480px){#signature{transform:scale(1.72)}}
+    @media (max-width:320px){#compact{transform:scale(1.14)}}
+    @keyframes read{from{opacity:.68}70%{opacity:1;fill:#fff}to{opacity:1}}
+    @media (prefers-reduced-motion:no-preference){
+      .letter{animation:read .85s ease-out var(--delay) both}
+    }
+    #static:target .letter{animation:none}
+  </style>
+  <defs>
+    <linearGradient id="limb" x2="0" y2="1">
+      <stop stop-color="#dcbeff"/><stop offset=".018" stop-color="#8835d3"/>
+      <stop offset=".09" stop-color="#201531"/><stop offset=".19" stop-color="#080610"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="17"/>
+    </filter>
+    <path id="spark" d="M0-7Q.65-.7 7 0Q.65.7 0 7Q-.65.7-7 0Q-.65-.7 0-7Z" fill="#f2e6ff" stroke="#dec6ff" stroke-width=".75"/>
+    <clipPath id="wide"><rect width="840" height="110" rx="7"/></clipPath>
+    <clipPath id="small"><rect width="840" height="232" rx="7"/></clipPath>
+  </defs>
+  <g id="message">
+    <rect width="840" height="170" rx="7" fill="#100a1c"/>
+    <g transform="translate(420 45)">
+      <path d="M-371.28-19H371.28" stroke="#805da1" stroke-width="6" stroke-dasharray="2 12.28" stroke-dashoffset="-6.14"/>
+      <g fill="#d6acff">
+        <g class="letter" style="--delay:0s">
+        <rect data-week="5" data-units="1" x="-312.520" y="-5.5" width="11.000" height="11" rx="5.5"/>
+        <rect data-week="7" data-units="1" x="-283.960" y="-5.5" width="11.000" height="11" rx="5.5"/>
+        <rect data-week="9" data-units="1" x="-255.400" y="-5.5" width="11.000" height="11" rx="5.5"/>
+          <path d="M-278.46 15v16" stroke="#855fa7" stroke-width="2"/>
+          <text x="-278.46" y="91">S</text>
+        </g>
+        <g class="letter" style="--delay:0.48s">
+        <rect data-week="13" data-units="3" x="-198.280" y="-5.5" width="39.560" height="11" rx="5.5"/>
+        <rect data-week="17" data-units="1" x="-141.160" y="-5.5" width="11.000" height="11" rx="5.5"/>
+        <rect data-week="19" data-units="3" x="-112.600" y="-5.5" width="39.560" height="11" rx="5.5"/>
+        <rect data-week="23" data-units="3" x="-55.480" y="-5.5" width="39.560" height="11" rx="5.5"/>
+          <path d="M-107.10 15v16" stroke="#855fa7" stroke-width="2"/>
+          <text x="-107.10" y="91">Y</text>
+        </g>
+        <g class="letter" style="--delay:0.96s">
+        <rect data-week="29" data-units="3" x="30.200" y="-5.5" width="39.560" height="11" rx="5.5"/>
+        <rect data-week="33" data-units="1" x="87.320" y="-5.5" width="11.000" height="11" rx="5.5"/>
+          <path d="M64.26 15v16" stroke="#855fa7" stroke-width="2"/>
+          <text x="64.26" y="91">N</text>
+        </g>
+        <g class="letter" style="--delay:1.44s">
+        <rect data-week="37" data-units="3" x="144.440" y="-5.5" width="39.560" height="11" rx="5.5"/>
+        <rect data-week="41" data-units="1" x="201.560" y="-5.5" width="11.000" height="11" rx="5.5"/>
+        <rect data-week="43" data-units="3" x="230.120" y="-5.5" width="39.560" height="11" rx="5.5"/>
+        <rect data-week="47" data-units="1" x="287.240" y="-5.5" width="11.000" height="11" rx="5.5"/>
+          <path d="M221.34 15v16" stroke="#855fa7" stroke-width="2"/>
+          <text x="221.34" y="91">C</text>
+        </g>
+      </g>
+    </g>
   </g>
- </g>
- <g transform="translate(0 200)" clip-path="url(#wide)">
-  <rect width="840" height="106" fill="#080610"/>
-  <ellipse cx="420" cy="184" rx="588" ry="108" fill="#9b43e6" opacity=".52" filter="url(#glow)"/>
-  <ellipse cx="420" cy="191" rx="588" ry="108" fill="url(#limb)"/>
-  <g transform="translate(420 46)">
-   <g id="signature">
-    <use href="#spark" x="-119"/><use href="#spark" x="119"/>
-    <text class="caption" y="4">END OF TRANSMISSION</text>
-   </g>
+  <g id="end" transform="translate(0 200)" clip-path="url(#wide)">
+    <rect width="840" height="110" fill="#080610"/>
+    <ellipse cx="420" cy="188" rx="588" ry="108" fill="#9b43e6" opacity=".52" filter="url(#glow)"/>
+    <ellipse cx="420" cy="195" rx="588" ry="108" fill="url(#limb)"/>
+    <g transform="translate(420 46)">
+      <g id="signature">
+        <use href="#spark" x="-128"/><use href="#spark" x="128" opacity=".58"/>
+        <text class="caption" y="4">END OF TRANSMISSION</text>
+      </g>
+    </g>
   </g>
- </g>
- <g transform="translate(0 330)" clip-path="url(#narrow)">
-  <rect width="840" height="274" fill="#080610"/>
-  <ellipse cx="420" cy="478" rx="588" ry="281" fill="#9b43e6" opacity=".42" filter="url(#glow)"/>
-  <ellipse cx="420" cy="495" rx="588" ry="281" fill="url(#limb)"/>
-  <g transform="translate(420 117)">
-   <g id="small-signature">
-    <g transform="scale(2.25)"><use href="#spark" x="-112"/><use href="#spark" x="112"/></g>
-    <text class="caption compact" y="11">END OF TRANSMISSION</text>
-   </g>
-   <g id="stacked" class="caption">
-    <g transform="translate(0 -22) scale(2.6)"><use href="#spark" x="-46"/><use href="#spark" x="46"/></g>
-    <text class="caption" style="font-size:38px"><tspan x="0" y="-10">END OF</tspan><tspan x="0" y="40">TRANSMISSION</tspan></text>
-   </g>
+  <g id="mobile" transform="translate(0 330)" clip-path="url(#small)">
+    <rect width="840" height="232" fill="#080610"/>
+    <ellipse cx="420" cy="433" rx="588" ry="281" fill="#9b43e6" opacity=".52" filter="url(#glow)"/>
+    <ellipse cx="420" cy="451" rx="588" ry="281" fill="url(#limb)"/>
+    <g transform="translate(420 92)">
+      <g id="compact">
+        <g transform="scale(2.12)"><use href="#spark" x="-113"/><use href="#spark" x="113" opacity=".58"/></g>
+        <text class="caption" y="10">END OF TRANSMISSION</text>
+      </g>
+    </g>
   </g>
- </g>
 </svg>

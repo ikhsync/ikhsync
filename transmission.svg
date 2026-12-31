@@ -1,110 +1,143 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="static" viewBox="0 0 840 84" width="840">
- <title>Welcome to my orbit — Two paths of light around a black hole</title>
- <view id="echo" viewBox="0 100 840 264"/>
- <view id="echo-static" viewBox="0 100 840 264"/>
- <style>
-  text{font:24px Consolas,monospace;fill:#f4edff}
-  .bars{stroke:#c296fa;stroke-width:3;stroke-linecap:round;transform-origin:0 42px}
-  view:target ~ #terminal{display:none}
-  #paths{display:none}
-  view:target ~ #paths{display:inline}
-  .ray{stroke:#c296fa;stroke-width:2;opacity:.62}
-  .packet{--tail:1px;stroke:#f4edff;stroke-width:10;stroke-linecap:round;stroke-dasharray:var(--tail) 1200px}
-  .trail{--tail:56px;stroke:#dcbeff;stroke-width:4;stroke-opacity:.65}
-  .direct{stroke-dashoffset:calc(var(--tail) - 816px)}
-  .delayed{stroke-dashoffset:calc(var(--tail) - 552px)}
-  .burst{transform-origin:center;transform-box:fill-box}
-  @media (max-width:560px){
-   #greeting{transform:translate(44px,15px) scale(1.14)}
-   .ray{stroke-width:3}
-   .packet{stroke-width:15}
-   .trail{stroke-width:6}
-  }
-  @media (max-width:400px){
-   #greeting{transform:translate(38px,5px) scale(1.54)}
-  }
-  @keyframes write{from{width:0}to{width:290px}}
-  @keyframes pulse{to{transform:scaleY(.35)}}
-  @keyframes fast{
-   0%,8%{opacity:0;stroke-dashoffset:var(--tail)}
-   10%,47%{opacity:1}
-   49%,100%{opacity:0;stroke-dashoffset:calc(var(--tail) - 1000px)}
-  }
-  @keyframes slow{
-   0%,8%{opacity:0;stroke-dashoffset:var(--tail)}
-   10%,68%{opacity:1}
-   70%,100%{opacity:0;stroke-dashoffset:calc(var(--tail) - 1000px)}
-  }
-  @keyframes emit{
-   0%,18%,100%{transform:scale(.7);opacity:.46}
-   8%{transform:scale(1.42);opacity:1}
-  }
-  @keyframes receive{
-   0%,44%,59%,65%,81%,100%{transform:scale(.45);opacity:.15}
-   49%,70%{transform:scale(1.38);opacity:1}
-  }
-  @media (prefers-reduced-motion:no-preference){
-   .typing{animation:write 2s steps(20,end) both}
-   .bars{animation:pulse 1.8s infinite ease-in-out alternate}
-   .offset{animation-delay:-1.4s}
-   #echo:target ~ #paths .direct{animation:fast 7s linear infinite}
-   #echo:target ~ #paths .delayed{animation:slow 7s linear infinite}
-   #echo:target ~ #paths .star{animation:emit 7s ease-in-out infinite}
-   #echo:target ~ #paths .receiver{animation:receive 7s ease-in-out infinite}
-  }
-  #static:target .typing,#static:target .bars{animation:none}
-  @media (prefers-reduced-motion:reduce){.typing,.bars,.burst,.packet{animation:none}}
- </style>
- <defs>
-  <clipPath id="line"><rect class="typing" width="290" height="48"/></clipPath>
-  <radialGradient id="light">
-   <stop stop-color="#f4edff"/><stop offset=".2" stop-color="#dcbeff" stop-opacity=".85"/>
-   <stop offset=".46" stop-color="#c296fa" stop-opacity=".3"/><stop offset="1" stop-color="#c296fa" stop-opacity="0"/>
-  </radialGradient>
-  <radialGradient id="lens">
-   <stop offset=".45" stop-color="#dcbeff" stop-opacity=".85"/>
-   <stop offset=".58" stop-color="#c296fa" stop-opacity=".22"/><stop offset="1" stop-color="#413154" stop-opacity="0"/>
-  </radialGradient>
-  <path id="above" pathLength="1000" d="M74 104C206 84 336 49 420 49S634 84 766 104"/>
-  <path id="below" pathLength="1000" d="M74 104C234 134 323 219 420 219S606 134 766 104"/>
- </defs>
- <g id="terminal">
-  <rect width="840" height="84" rx="7" fill="#080610"/>
-  <path d="M48 3H792M48 81H792" stroke="#372846" stroke-width="1.5"/>
-  <g id="greeting" transform="translate(48 18)">
-   <text y="32" style="fill:#dcbeff">&gt;_</text>
-   <g transform="translate(42 0)">
-    <text y="32" textLength="288" lengthAdjust="spacingAndGlyphs" clip-path="url(#line)">Welcome to my orbit.</text>
-   </g>
+<svg xmlns="http://www.w3.org/2000/svg" id="static" width="840" viewBox="0 0 840 84">
+  <title>Welcome to my orbit. One flash, two arrivals.</title>
+  <view id="echo" viewBox="0 100 840 292"/>
+  <view id="echo-static" viewBox="0 100 840 292"/>
+  <style>
+    text{font:24px Consolas,"Liberation Mono",monospace;fill:#f4edff}
+    view:target ~ #terminal,#paths{display:none}
+    view:target ~ #paths{display:inline}
+    .trace{fill:none;stroke:currentColor;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+    .trace-a{color:#e6d2ff}
+    .trace-b{color:#c296fa}
+    .ray{fill:none;stroke:#bf91f9;stroke-width:2.25;opacity:.72}
+    .packet{--tail:1px;stroke:#fffbff;stroke-width:10;stroke-linecap:round;stroke-dasharray:var(--tail) 1200px}
+    .trail{--tail:60px;stroke:#dcbeff;stroke-width:4;stroke-opacity:.75}
+    .direct{stroke-dashoffset:calc(var(--tail) - 835px)}
+    .delayed{stroke-dashoffset:calc(var(--tail) - 554px)}
+    .burst{transform-origin:center;transform-box:fill-box}
+    .guide{stroke:#765a94;stroke-width:1.6}
+    @media (max-width:560px){
+      #greeting{transform:translate(42px,12px) scale(1.26)}
+      .ray{stroke-width:3.4;opacity:.85}
+      .packet{stroke-width:14}
+      .trail{stroke-width:6}
+      .trace{stroke-width:4.7}
+      .guide{stroke-width:2.8}
+    }
+    @media (max-width:400px){
+      #greeting{transform:translate(34px,5px) scale(1.53)}
+      .trace{stroke-width:5.4}
+      .ray{stroke-width:4.2}
+    }
+    @keyframes type{from{width:0}to{width:292px}}
+    @keyframes hear{0%,100%{opacity:.82}30%{opacity:1;stroke-width:6}}
+    @keyframes fast{
+      0%,8%{opacity:0;stroke-dashoffset:var(--tail)}
+      10%,47%{opacity:1}
+      49%,100%{opacity:0;stroke-dashoffset:calc(var(--tail) - 1000px)}
+    }
+    @keyframes slow{
+      0%,8%{opacity:0;stroke-dashoffset:var(--tail)}
+      10%,68%{opacity:1}
+      70%,100%{opacity:0;stroke-dashoffset:calc(var(--tail) - 1000px)}
+    }
+    @keyframes emit{
+      0%,18%,100%{transform:scale(.67);opacity:.46}
+      8%{transform:scale(1.38);opacity:1}
+    }
+    @keyframes receive{
+      0%,44%,59%,65%,81%,100%{transform:scale(.45);opacity:.18}
+      49%,70%{transform:scale(1.38);opacity:1}
+    }
+    @keyframes detect{
+      0%,45%,61%,100%{opacity:.58}
+      49%,52%{opacity:1;color:#fff}
+    }
+    @media (prefers-reduced-motion:no-preference){
+      .typing{animation:type 1.55s steps(20,end) both}
+      #terminal .trace{animation:hear 1.2s 1.25s ease-in-out both}
+      #terminal .trace-b{animation-delay:2.72s}
+      #echo:target ~ #paths .direct{animation:fast 7s linear infinite}
+      #echo:target ~ #paths .delayed{animation:slow 7s linear infinite}
+      #echo:target ~ #paths .star{animation:emit 7s ease-in-out infinite}
+      #echo:target ~ #paths .receiver{animation:receive 7s ease-in-out infinite}
+      #echo:target ~ #paths .trace{animation:detect 7s ease-in-out infinite}
+      #echo:target ~ #paths .trace-b{animation-delay:-5.53s}
+    }
+    #static:target .typing,#static:target #terminal .trace{animation:none}
+  </style>
+  <defs>
+    <clipPath id="line"><rect class="typing" width="292" height="48"/></clipPath>
+    <radialGradient id="light">
+      <stop stop-color="#fff"/><stop offset=".2" stop-color="#e6d1ff" stop-opacity=".87"/>
+      <stop offset=".46" stop-color="#bc80ff" stop-opacity=".38"/><stop offset="1" stop-color="#c296fa" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lens">
+      <stop offset=".43" stop-color="#dec6ff" stop-opacity=".95"/>
+      <stop offset=".53" stop-color="#d5a9ff" stop-opacity=".44"/>
+      <stop offset=".76" stop-color="#8835d3" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#413154" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="plasma">
+      <stop stop-color="#b46fff"/><stop offset=".26" stop-color="#fff6ff"/>
+      <stop offset=".55" stop-color="#dfb9ff"/><stop offset="1" stop-color="#9551df" stop-opacity=".48"/>
+    </linearGradient>
+    <!-- Peak at x=0. Each observation has the same little shoulder after it. -->
+    <path id="pulse" d="M-56 0H-26L-14-3-8-14 0-49 7-16 15-8 25-21 34-15 46-5 60-2 76 0H94"/>
+    <path id="above" pathLength="1000" d="M74 95C206 75 336 40 420 40S634 75 766 95"/>
+    <path id="below" pathLength="1000" d="M74 95C234 125 323 210 420 210S606 125 766 95"/>
+    <path id="rim" d="M-83 0A83 11 0 1 0 83 0M-83 0Q-83-7-43-9M83 0Q83-7 43-9"/>
+  </defs>
+  <g id="terminal">
+    <rect width="840" height="84" rx="7" fill="#080610"/>
+    <path d="M48 3H792M48 81H792" stroke="#372846" stroke-width="1.5"/>
+    <g id="greeting" transform="translate(48 18)">
+      <text y="32" style="fill:#dcbeff">&gt;_</text>
+      <g transform="translate(42 0)">
+        <text y="32" textLength="288" lengthAdjust="spacingAndGlyphs" clip-path="url(#line)">Welcome to my orbit.</text>
+      </g>
+    </g>
+    <g transform="translate(0 56)" class="recording">
+      <path class="guide" d="M583 0H792"/>
+      <use class="trace trace-a" href="#pulse" transform="translate(624) scale(.68)"/>
+      <use class="trace trace-b" href="#pulse" transform="translate(727) scale(.68)"/>
+    </g>
   </g>
-  <path class="bars" d="M680 38v8m12-13v18m12-24v30m12-22v14m12-18v22m12-25v28m12-25v22m12-21v20m12-16v12m12-15v18"/>
-  <path class="bars offset" d="M686 34v16m12-22v28m12-19v10m12-17v24m12-18v12m12-18v24m12-26v28m12-25v22m12-17v12"/>
- </g>
- <g id="paths" transform="translate(0 100)">
-  <rect width="840" height="264" rx="7" fill="#080610"/>
-  <path d="M36 46h1m106 13h1M67 189h1m124 32h1M119 144h1M219 113h1m40 97h1M291 32h1M130 24h1M244 56h1M324 137h1M358 237h1M484 23h1M530 115h1M544 208h1M593 39h1M626 146h1M609 225h1M691 88h1M679 204h1M722 33h1M797 178h1M760 239h1M816 68h1" stroke="#dcbeff" stroke-linecap="round" stroke-width="2.5" opacity=".46"/>
-  <g fill="none">
-   <use class="ray" href="#above"/>
-   <use class="ray" href="#below"/>
-   <use class="packet direct trail" href="#above"/>
-   <use class="packet direct" href="#above"/>
-   <use class="packet delayed trail" href="#below"/>
-   <use class="packet delayed" href="#below"/>
+  <g id="paths" transform="translate(0 100)">
+    <rect width="840" height="292" rx="7" fill="#080610"/>
+    <path d="M36 46h1m106 13h1M67 189h1m124 32h1M119 144h1M219 113h1m40 97h1M291 32h1M130 24h1M244 56h1M324 137h1M358 228h1M484 23h1M530 115h1M544 208h1M593 39h1M626 146h1M609 225h1M691 88h1M679 204h1M722 33h1M797 178h1M755 228h1M816 68h1" stroke="#dcbeff" stroke-linecap="round" stroke-width="2.5" opacity=".45"/>
+    <g fill="none">
+      <use class="ray" href="#above"/>
+      <use class="ray" href="#below"/>
+      <use class="packet direct trail" href="#above"/>
+      <use class="packet direct" href="#above"/>
+      <use class="packet delayed trail" href="#below"/>
+      <use class="packet delayed" href="#below"/>
+    </g>
+    <g transform="translate(420 136) rotate(-12)">
+      <circle r="97" fill="url(#lens)"/>
+      <circle r="49" fill="none" stroke="#ca94ff" stroke-width="1" opacity=".4"/>
+      <circle r="44" fill="#070510" stroke="#e2beff" stroke-width="2"/>
+      <g fill="none" stroke="url(#plasma)">
+        <use href="#rim" stroke-width="9" opacity=".28"/>
+        <use href="#rim" stroke-width="4" opacity=".58"/>
+        <use href="#rim" stroke-width="1.8"/>
+      </g>
+    </g>
+    <g transform="translate(74 95)">
+      <circle class="burst star" r="54" fill="url(#light)"/>
+      <path d="M0-24Q2-2 22 0Q2 2 0 24Q-2 2-22 0Q-2-2 0-24" fill="#f4edff"/>
+    </g>
+    <g transform="translate(766 95)">
+      <circle class="burst receiver" r="48" fill="url(#light)"/>
+      <circle r="18" fill="none" stroke="#dcbeff" stroke-width="2.4"/>
+      <circle r="6" fill="#fff"/>
+    </g>
+    <!-- The 692-unit trace covers 7 s. Peak positions: 74 + 692 × {0.49, 0.70}. -->
+    <g transform="translate(0 262)">
+      <path class="guide" d="M74 0H766M74-6V6M766-6V6M173 0v5M272 0v5M371 0v5M469 0v5M568 0v5M667 0v5"/>
+      <use class="trace trace-a" href="#pulse" transform="translate(413.08) scale(.72)"/>
+      <use class="trace trace-b" href="#pulse" transform="translate(558.4) scale(.72)"/>
+    </g>
   </g>
-  <g transform="translate(420 145) rotate(-12)">
-   <circle r="97" fill="url(#lens)"/>
-   <circle r="44" fill="#080610" stroke="#dcbeff" stroke-width="2"/>
-   <path d="M-82 0 A82 11 0 1 0 82 0M-82 0 Q-82 -7 -43 -9 M82 0Q82 -7 43 -9" stroke="#c296fa" stroke-width="5" fill="none" opacity=".64"/>
-   <path d="M-82 0 A82 11 0 1 0 82 0" stroke="#f4edff" stroke-width="1.6" fill="none"/>
-  </g>
-  <g transform="translate(74 104)">
-   <circle class="burst star" r="54" fill="url(#light)"/>
-   <path d="M0-24Q2-2 22 0Q2 2 0 24Q-2 2-22 0Q-2-2 0-24" fill="#f4edff"/>
-  </g>
-  <g transform="translate(766 104)">
-   <circle class="burst receiver" r="48" fill="url(#light)"/>
-   <circle r="17" fill="none" stroke="#dcbeff" stroke-width="2"/>
-   <circle r="6" fill="#f4edff"/>
-  </g>
- </g>
 </svg>
