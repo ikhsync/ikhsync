@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090711">
+<meta name="description" content="One flash follows two paths through a gravitational lens. Move the echo in time to find the delay.">
+<title>Light echo · Dark Matter by ikhsync</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23090711' rx='6'/%3E%3Cpath d='M16 1Q17 15 31 16Q17 17 16 31Q15 17 1 16Q15 15 16 1' fill='%23e7caff'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: dark;
+    --ink: #090711; --paper: #f6f1ff; --muted: #bcb2cd; --lav: #d4acff;
+    --violet: #bf83ff; --line: #33293f; --rim: #837392;
+    --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box }
+  body { margin:0; color:var(--paper); background:var(--ink); font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif }
+  button, input { color:inherit; font:inherit }
+  button, summary { cursor:pointer }
+  a { color:var(--lav); text-underline-offset:4px }
+  a:hover, summary:hover { color:white }
+  :focus-visible { outline:3px solid #dfc4ff; outline-offset:4px }
+  button { display:inline-flex; justify-content:center; align-items:center; gap:8px; font-size:14px; min-height:36px; border:1px solid var(--rim); background:#171020; border-radius:7px; padding:6px 13px }
+  button:hover:enabled { background:#251837; border-color:var(--lav) }
+  button:disabled { opacity:.43; cursor:default }
+  button svg { width:16px; height:16px; flex:none }
+  .wrap { width:min(100% - 80px, 960px); margin:auto }
+  header, .brand, .key, .keys, .row, .controls, .shift, .status, .buttons, header a { display:flex; align-items:center }
+  header { justify-content:space-between; min-height:62px; border-bottom:1px solid var(--line); gap:16px }
+  .brand { gap:12px; letter-spacing:.14em; font:13px var(--mono); color:var(--lav) }
+  .brand svg { width:27px; height:27px }
+  header a { gap:6px; text-decoration:none; color:var(--muted); font-size:14px }
+  header a:hover { text-decoration:underline }
+  h1 { text-align:center; font:600 clamp(34px,4.4vw,53px)/1.12 "Segoe UI",system-ui,sans-serif; letter-spacing:-.04em; margin:clamp(22px,3vw,37px) 0 6px }
+  h1 em { color:var(--lav); font:italic 1.03em Georgia,"Times New Roman",serif; letter-spacing:-.04em; white-space:nowrap }
+  figure { margin:0 }
+  #paths, #plot { width:100%; display:block; overflow:visible }
+  #paths { aspect-ratio:960/226 }
+  #paths text { font:13px var(--mono); letter-spacing:.14em; fill:var(--muted); text-anchor:middle }
+  .lane { fill:none; stroke:#af85e1; stroke-width:1.6; stroke-opacity:.83 }
+  .trail { fill:none; stroke:#e0c3ff; stroke-width:3.2; stroke-linecap:round; opacity:.85 }
+  .controls { gap:18px; min-height:44px }
+  #play { min-width:104px }
+  #playIcon { fill:currentColor }
+  #timer { color:#dbd1e8; white-space:nowrap; font:14px var(--mono); font-variant-numeric:tabular-nums }
+  .track { position:relative; flex:1; min-width:0 }
+  input[type=range] {
+    display:block; width:100%; height:40px; margin:0; cursor:pointer; appearance:none;
+    --done:#d6b6ff; --rest:#766688;
+    background:linear-gradient(to right,var(--done) var(--at),var(--rest) var(--at)) center / 100% 3px no-repeat;
+  }
+  input[type=range]::-webkit-slider-thumb { appearance:none; width:16px; height:16px; background:#f5eaff; box-shadow:0 0 0 3px var(--ink),0 0 0 4px var(--lav); border:0; border-radius:50% }
+  input[type=range]::-moz-range-thumb { width:16px; height:16px; background:#f5eaff; box-shadow:0 0 0 3px var(--ink),0 0 0 4px var(--lav); border:0; border-radius:50% }
+  /* The center of a 16px thumb travels between two 8px insets. */
+  .marks { position:absolute; inset:0 8px; pointer-events:none }
+  .tick { position:absolute; width:2px; height:6px; top:calc(50% + 8px); transform:translateX(-50%); background:#a688c6 }
+  section { margin-top:24px; padding:21px 0 24px; border-block:1px solid var(--line) }
+  .row, .status { justify-content:space-between; flex-wrap:wrap; gap:10px 20px }
+  h2 { margin:0; font-weight:600; font-size:clamp(21px,2.45vw,26px); line-height:1.3; letter-spacing:-.02em }
+  p { margin:5px 0 0; color:var(--muted) }
+  .keys { gap:20px; font-size:14px; color:var(--paper) }
+  .key { gap:8px }
+  .key::before { content:""; width:26px; border-top:2px solid }
+  .key:last-child { color:var(--lav) }
+  .key:last-child::before { border-top:2px dashed }
+  #plot { cursor:grab; touch-action:pan-y; user-select:none; height:148px; margin:8px 0 12px }
+  #plot.dragging { cursor:grabbing }
+  #plot text { font:12px var(--mono); fill:#afa0c2; text-anchor:middle }
+  #plot .trace { stroke-linejoin:round; stroke-linecap:round; fill:none }
+  #plot .fill { stroke:none }
+  .shift { display:grid; grid-template-columns:auto auto minmax(0, 1fr) auto; gap:14px }
+  .shift label { display:flex; gap:14px; align-items:center; font-size:15px; margin-right:8px }
+  #amount { text-align:right; color:var(--lav); min-width:7.35ch; font:17px var(--mono); font-variant-numeric:tabular-nums }
+  .shift button { font-size:21px; font-weight:400; width:36px; height:36px; line-height:1; padding:0 }
+  #offset { --done:#766688; --rest:var(--violet) }
+  .status { margin-top:17px; min-height:38px }
+  #feedback { color:var(--muted); font-size:15px }
+  #feedback.synced { color:var(--paper) }
+  #feedback strong { color:var(--lav); font:600 15px var(--mono); letter-spacing:.11em; padding-right:8px }
+  .buttons { gap:10px; flex-wrap:wrap }
+  #solve { border-color:#d8b6ff; background:#d8b6ff; color:#1f1030; font-weight:600 }
+  #solve:hover:enabled { background:#ebd9ff }
+  #solve:disabled { opacity:.8 }
+  details { color:var(--muted); margin:14px 0 28px; max-width:72ch; font-size:14px }
+  summary { color:var(--lav); padding:6px 0 }
+  details p { margin-bottom:10px }
+  [hidden] { display:none!important }
+  @media (max-width:700px) {
+    .wrap { width:calc(100% - 40px) }
+    .shift { grid-template-columns:auto minmax(0,1fr) auto; gap:6px 16px }
+    .shift label { grid-column:1/-1; margin:0; justify-content:space-between }
+    .status { flex-direction:column; align-items:stretch; gap:14px }
+    .buttons button { flex:1 1 auto }
+    header { min-height:54px }
+    .controls { gap:14px }
+    #timer { font-size:13px }
+    #play { min-width:0; padding-inline:10px }
+    section { margin-top:18px; padding:18px 0 }
+    .keys { gap:16px }
+    #plot { height:130px; margin:4px 0 8px }
+    .row + p { font-size:15px }
+    #paths { aspect-ratio:550/226 }
+    h1 { font-size:clamp(30px,6.7vw,38px); line-height:1.13 }
+  }
+  @media (max-width:480px) {
+    .brand { font-size:12px; gap:8px }
+    h1 em { display:block }
+    #timer span { display:none }
+    #play { width:90px; font-size:13px }
+    .shift button, .buttons button, #play { min-height:40px }
+    .shift button { width:40px }
+    .row { row-gap:7px }
+    .row + p { margin-top:8px }
+    .keys { font-size:13px }
+  }
+  @media (max-width:350px) {
+    .wrap { width:calc(100% - 32px) }
+    .controls { gap:12px }
+    .brand { letter-spacing:.1em }
+  }
+  @media (min-width:701px) and (max-height:790px) {
+    .wrap { max-width:880px }
+    header { min-height:48px }
+    h1 { margin-top:14px; font-size:38px }
+    #paths { width:min(100%, 760px); margin:auto }
+    section { padding:14px 0 16px; margin-top:14px }
+    #plot { height:118px; margin:4px 0 8px }
+    .status { margin-top:10px }
+  }
+  @media (forced-colors:active) {
+    input[type=range] { appearance:auto }
+    #plot text, #paths text { fill:CanvasText }
+    #first .trace, #echo .trace, .lane { stroke:CanvasText }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true">
+        <circle cx="16" cy="16" r="8.5"/>
+        <path d="M7.6 16C-12 25 17 23 29 14C33 11 29 10 24.4 11" transform="rotate(-9 16 16)"/>
+      </svg>
+      DARK MATTER
+    </div>
+    <a href="https://github.com/ikhsync" rel="noopener noreferrer" target="_blank">ikhsync on GitHub <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <h1>One flash. <em>Two arrivals.</em></h1>
+    <noscript>Enable JavaScript to play the flash and move the traces. The two paths differ by 1.47 seconds.</noscript>
+    <figure aria-label="Light paths and playback">
+      <svg id="paths" viewBox="0 0 960 226" role="img" aria-labelledby="lensTitle lensDesc">
+        <title id="lensTitle">A star seen through a gravitational lens</title>
+        <desc id="lensDesc">A star on the left flashes once. Its light reaches the observer along the top path, then along the lower path. Use the playback slider to examine the journey.</desc>
+        <defs>
+          <radialGradient id="flare">
+            <stop stop-color="#ffffff"/><stop offset=".2" stop-color="#dec1ff" stop-opacity=".88"/>
+            <stop offset=".5" stop-color="#c391ff" stop-opacity=".28"/><stop offset="1" stop-color="#c296fa" stop-opacity="0"/>
+          </radialGradient>
+          <g id="packet"><circle r="21" fill="url(#flare)"/><circle r="4.6" fill="#fff"/></g>
+        </defs>
+        <g id="sky" fill="#e7c9ff"></g>
+        <image id="lens" href="./lens.webp" x="292" y="0" width="358.44" height="226.2"/>
+        <g id="upper">
+          <path class="lane" d="M64 94Q480-48 896 94"/>
+          <path class="trail"/><use href="#packet"/>
+        </g>
+        <g id="lower">
+          <path class="lane" d="M64 94Q480 313 896 94"/>
+          <path class="trail"/><use href="#packet"/>
+        </g>
+        <g id="source" transform="translate(64 94)">
+          <circle id="emission" r="26" fill="url(#flare)"/>
+          <path d="M0-22Q2-2 20 0Q2 2 0 22Q-2 2-20 0Q-2-2 0-22" fill="#f6efff"/>
+          <text y="64">STAR</text>
+        </g>
+        <g id="observer" transform="translate(896 94)">
+          <circle id="arrival" r="20" fill="url(#flare)"/>
+          <circle r="19" fill="none" stroke="#dfc3ff" stroke-width="2"/>
+          <circle r="6" fill="#fff"/>
+          <text y="64">OBSERVER</text>
+        </g>
+      </svg>
+      <figcaption class="controls">
+        <button id="play" type="button">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path id="playIcon" d="M3 1L15 8 3 15Z"/></svg>
+          <span id="playText">Play</span>
+        </button>
+        <div class="track">
+          <input id="time" type="range" min="0" max="700" value="0" step="1" aria-label="Playback time" aria-describedby="lensDesc">
+          <div class="marks" aria-hidden="true">
+            <i class="tick" style="left:8%"></i><i class="tick" style="left:49%"></i><i class="tick" style="left:70%"></i>
+          </div>
+        </div>
+        <span id="timer" aria-hidden="true"><bdi id="clock">0.00</bdi><span> / 7.00</span> s</span>
+      </figcaption>
+    </figure>
+    <section aria-labelledby="title">
+      <div class="row">
+        <h2 id="title">Align the signals</h2>
+        <div class="keys"><span class="key">First arrival</span><span class="key">Echo</span></div>
+      </div>
+      <p id="hint">Drag the dashed trace left or use the slider until the two peaks overlap.</p>
+      <svg id="plot" role="img" aria-label="Two identical light curves on a time axis from zero to seven seconds. The dashed curve can be shifted earlier.">
+        <defs>
+          <linearGradient id="wash" x2="0" y2="1">
+            <stop stop-color="#c892ff" stop-opacity=".28"/><stop offset="1" stop-color="#c892ff" stop-opacity=".01"/>
+          </linearGradient>
+        </defs>
+        <g id="axis"></g>
+        <g id="first" stroke="#f7efff" fill="#f7efff">
+          <path class="fill" fill="url(#wash)"/>
+          <path class="trace" stroke-width="2.2"/>
+          <circle r="3.6" stroke="none"/>
+        </g>
+        <g id="echo" stroke="#c18aff" fill="#c18aff">
+          <path class="fill" fill="url(#wash)"/>
+          <path class="trace" stroke-width="3.2" stroke-dasharray="6 6"/>
+          <circle r="6.4" stroke-width="2.1" fill="#130b20"/>
+          <circle r="2.5" stroke="none"/>
+        </g>
+      </svg>
+      <div class="shift">
+        <label for="offset">Echo shift <span id="amount" aria-hidden="true">0.00 s</span></label>
+        <button type="button" id="earlier" aria-label="Move the echo 0.01 seconds earlier" title="0.01 s earlier">−</button>
+        <input type="range" id="offset" min="-294" max="0" value="0" step="1" aria-describedby="hint">
+        <button type="button" id="later" aria-label="Move the echo 0.01 seconds later" title="0.01 s later">+</button>
+      </div>
+      <div class="status">
+        <div id="feedback" role="status"></div>
+        <div class="buttons">
+          <button type="button" id="reset">Reset shift</button>
+          <button type="button" id="solve">Show alignment</button>
+        </div>
+      </div>
+    </section>
+    <details>
+      <summary>Where does the delay come from?</summary>
+      <p>One source can appear in more than one place when a massive object bends its light. The routes have different lengths and pass through different parts of the gravitational field. That changes when the light reaches us.</p>
+      <p>Here, the flash leaves at 0.56 s. The upper route arrives at 3.43 s and the lower route at 4.90 s. Shifting the second trace back by 1.47 s lines up both the peak and its smaller shoulder.</p>
+      <p>These light curves are synthetic. The paths and times illustrate the idea. See how <a href="https://www.epfl.ch/labs/lastro/scientific-activities/cosmograil/" target="_blank" rel="noopener noreferrer">COSMOGRAIL measures delays in real quasars</a>.</p>
+    </details>
+  </main>
+</div>
+<script>
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const svg = (parent, name, attrs, label) => {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const [key, val] of Object.entries(attrs)) el.setAttribute(key, val);
+    if (label !== undefined) el.textContent = label;
+    parent.append(el);
+    return el;
+  };
+  // All times are centiseconds. Integer arithmetic gives an exact keyboard stop.
+  const start = 56, first = 343, second = 490, duration = 700, delay = second - first;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const previewStill = new URLSearchParams(location.search).get("motion") === "reduce";
+  const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
+  const seconds = n => (Math.abs(n) / 100).toFixed(2);
+  let time = 0, running = false, animation = 0, reference = 0;
+  const tracks = ["upper","lower"].map((id, i) => ({
+    line: $(id).querySelector(".lane"), trail: $(id).querySelector(".trail"),
+    light: $(id).querySelector("use"), end: i ? second : first
+  }));
+
+  function composeSky() {
+    const physical = $("paths").clientWidth;
+    if (!physical) return;
+    const width = clamp(physical, 550, 960), half = width / 2;
+    const scale = width / physical;
+    const x = Math.max(64, 38 * scale), y = 94;
+    $("paths").setAttribute("viewBox", `0 0 ${width} 226`);
+    $("paths").style.aspectRatio = `${width} / 226`;
+    $("source").setAttribute("transform", `translate(${x} ${y})`);
+    $("observer").setAttribute("transform", `translate(${width - x} ${y})`);
+    $("lens").setAttribute("x", half - 330 * .58);
+    for (const t of $("paths").querySelectorAll("text")) t.style.fontSize = `${12 * scale}px`;
+    $("sky").replaceChildren();
+    let seed = 1207;
+    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < Math.floor(width / 11); i++)
+      svg($("sky"), "circle", {cx:random() * width, cy:random() * 222, r:.42 + random() ** 3, opacity:.18 + random() * .43});
+    for (const [index, track] of tracks.entries()) {
+      const z = index ? 203 : 21, slope = index ? 36 : -24, span = half - x;
+      const d = `M${x} ${y} C${x + span * .35} ${y + slope} ${half - span * .24} ${z} ${half} ${z} S${width - x - span * .35} ${y + slope} ${width - x} ${y}`;
+      track.line.setAttribute("d", d);
+      track.trail.setAttribute("d", d);
+      track.length = track.line.getTotalLength();
+    }
+    paintTime(time);
+  }
+
+  function paintTime(value) {
+    time = clamp(value, 0, duration);
+    $("time").value = Math.round(time);
+    $("time").style.setProperty("--at", `${100 * time / duration}%`);
+    const reading = seconds(Math.round(time));
+    $("clock").textContent = reading;
+    $("time").setAttribute("aria-valuetext", `${reading} seconds of 7`);
+    const flare = peak => Math.exp(-(((time - peak) / 26) ** 2));
+    $("emission").setAttribute("r", 26 + 42 * flare(start));
+    $("arrival").setAttribute("r", 20 + 49 * (flare(first) + flare(second)));
+    for (const t of tracks) {
+      if (!t.length) continue;
+      const f = clamp((time - start) / (t.end - start), 0, 1);
+      const at = f * t.length;
+      const point = t.line.getPointAtLength(at);
+      const tail = Math.min(at, 39);
+      const opacity = Math.min(1, f * 36, (1 - f) * 36);
+      t.light.setAttribute("transform", `translate(${point.x} ${point.y})`);
+      t.light.setAttribute("opacity", opacity);
+      t.trail.setAttribute("stroke-dasharray", `${tail} ${t.length + 40}`);
+      t.trail.setAttribute("stroke-dashoffset", tail - at);
+      t.trail.style.opacity = .8 * opacity;
+    }
+  }
+  function updatePlay() {
+    $("playText").textContent = running ? "Pause" : time === duration ? "Replay" : "Play";
+    $("playIcon").setAttribute("d", running ? "M3 2H7V14H3ZM9 2H13V14H9Z" : "M3 1L15 8 3 15Z");
+  }
+  function pause() {
+    running = false;
+    cancelAnimationFrame(animation);
+    updatePlay();
+  }
+  function frame(now) {
+    if (!running) return;
+    paintTime((now - reference) / 10);
+    if (time >= duration) pause();
+    else animation = requestAnimationFrame(frame);
+  }
+  function play() {
+    if (time === duration) paintTime(0);
+    reference = performance.now() - 10 * time;
+    running = true;
+    updatePlay();
+    animation = requestAnimationFrame(frame);
+  }
+  $("play").addEventListener("click", () => running ? pause() : play());
+  $("time").addEventListener("input", () => {
+    pause();
+    paintTime(Number($("time").value));
+    updatePlay();
+  });
+  $("time").addEventListener("pointerdown", pause);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+  reduce.addEventListener("change", () => { if (reduce.matches) pause(); });
+
+  // Geometry shared with the pulse at the top of the profile.
+  const shape = [[-56,0],[-26,0],[-14,3],[-8,14],[0,49],[7,16],[15,8],
+                 [25,21],[34,15],[46,5],[60,2],[76,0],[94,0]];
+  let offset = 0, unit = 1, previous = "", drag = null;
+  const plot = $("plot");
+  function composePlot() {
+    const w = plot.clientWidth, h = plot.clientHeight, left = 13, baseline = h - 29;
+    if (w <= 2 * left || h <= 44) return;
+    unit = (w - 2 * left) / duration;
+    plot.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    const axis = $("axis");
+    axis.replaceChildren();
+    for (let k = 0; k <= 7; k++) {
+      const x = left + unit * k * 100;
+      svg(axis, "path", {d:`M${x} 14V${baseline + 5}`, stroke:"#3c304b", "stroke-dasharray":"2 5"});
+      svg(axis, "text", {x,y:h - 6}, k === 7 ? "7 s" : k);
+    }
+    svg(axis,"path",{d:`M${left} ${baseline}H${w - left}`,stroke:"#76638d","stroke-width":1.5});
+    const path = shape.map(([x,y],i) =>
+      `${i ? "L" : "M"}${left + (first + x * delay/196) * unit} ${baseline - (baseline - 15) * y/49}`
+    ).join("");
+    for (const id of ["first","echo"]) {
+      $(id).querySelector(".trace").setAttribute("d",path);
+      $(id).querySelector(".fill").setAttribute("d",path + "Z");
+      for (const dot of $(id).querySelectorAll("circle")) {
+        dot.setAttribute("cx",left + first * unit);
+        dot.setAttribute("cy",15);
+      }
+    }
+    shift(offset);
+  }
+  function shift(value, magnet = false) {
+    const snap = magnet && Math.abs(value + delay) <= Math.max(3, 4 / unit);
+    offset = snap ? -delay : clamp(Math.round(value), -delay * 2, 0);
+    const distance = delay + offset;
+    $("echo").setAttribute("transform", `translate(${distance * unit} 0)`);
+    $("offset").value = offset;
+    $("offset").style.setProperty("--at", `${100 * (1 + offset / (2 * delay))}%`);
+    $("offset").setAttribute("aria-valuetext",offset ? `${seconds(offset)} seconds earlier` : "Original arrival time");
+    $("amount").textContent = `${offset ? "−" : ""}${seconds(offset)} s`;
+    $("earlier").disabled = offset <= -2 * delay;
+    $("later").disabled = $("reset").disabled = offset === 0;
+    $("solve").disabled = distance === 0;
+    const state = distance === 0 ? "match" : distance > 0 ? "late" : "early";
+    if (state === previous) return;
+    previous = state;
+    const feedback = $("feedback");
+    feedback.classList.toggle("synced",state === "match");
+    if (state === "match") feedback.innerHTML = "<strong>SYNC</strong> One flash, recorded 1.47 seconds apart.";
+    else feedback.textContent = state === "late" ? "The echo is still to the right." : "Too far. Move the echo back to the right.";
+  }
+  plot.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    drag = {id:event.pointerId,x:event.clientX,offset};
+    plot.classList.add("dragging");
+    plot.setPointerCapture(event.pointerId);
+  });
+  plot.addEventListener("pointermove", event => {
+    if (event.pointerId !== drag?.id) return;
+    const width = plot.getBoundingClientRect().width;
+    if (!width) return;
+    const dx = (event.clientX - drag.x) * plot.clientWidth / width;
+    shift(drag.offset + dx / unit, true);
+  });
+  plot.addEventListener("lostpointercapture", () => {
+    drag = null;
+    plot.classList.remove("dragging");
+  });
+  $("offset").addEventListener("input", () => shift(Number($("offset").value)));
+  $("earlier").addEventListener("click", () => shift(offset - 1));
+  $("later").addEventListener("click", () => shift(offset + 1));
+  $("solve").addEventListener("click", () => shift(-delay));
+  $("reset").addEventListener("click", () => shift(0));
+  composeSky();
+  composePlot();
+  new ResizeObserver(() => { composeSky(); composePlot(); }).observe(document.querySelector("main"));
+  if (!reduce.matches && !previewStill && !document.hidden) play();
+  else { paintTime(235); updatePlay(); }
+</script>
+</body>
+</html>
